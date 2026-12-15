@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you cite this preprint, please use the metadata below."
+type: article
+title: "Bounded Scalar Curvature Forces Smooth Extension on 4D Orbifolds"
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+date-released: "2026-12-15"
+version: "1.06"
+url: "https://github.com/david44hello/paper_four-orbifold-ricci-scalar"
+keywords:
+  - "four-orbifold Ricci flow"
+  - "bounded scalar curvature"
+  - "smooth extension"
+  - "Satake orbifold Gauss-Bonnet"
+  - "orbifold-stopped curvature radius"
+  - "Lean 4 formalization"

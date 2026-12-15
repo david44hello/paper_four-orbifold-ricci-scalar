@@ -1,0 +1,641 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+\def\UrlBreaks{\do\/\do-\do_}
+\emergencystretch=1.6em
+\raggedbottom
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.55}
+
+\makeatletter
+\g@addto@macro\@setauthors{\par\vspace{0.4\baselineskip}{\centering\normalfont\footnotesize First version: December 15, 2026. This version: December 15, 2026.\par}}
+\makeatother
+
+\hypersetup{
+  pdftitle={Bounded Scalar Curvature Forces Smooth Extension on 4D Orbifolds},
+  pdfauthor={Dave Goel}
+}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+
+\title[Bounded Scalar Curvature on 4D Orbifolds]{Bounded Scalar Curvature Forces \\ Smooth Extension on 4D Orbifolds}
+\author{Dave Goel}
+\subjclass[2020]{Primary 53E20; Secondary 53C21, 58J35}
+\keywords{four-orbifold Ricci flow, bounded scalar curvature, smooth extension, Satake orbifold Gauss--Bonnet, orbifold-stopped curvature radius}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every smooth Ricci flow on a closed connected four-dimensional Riemannian orbifold with isolated quotient singularities and uniformly bounded scalar curvature obeys uniform full curvature bounds and extends smoothly on the same orbifold past any finite time $T$, settling a question of Simon. Geodesic $\varepsilon$-ball excision around the singular points and lifting the odd-degree boundary Gauss--Bonnet density to smooth uniformizing covers yield Satake's orbifold Gauss--Bonnet formula and uniform global $L^2$-curvature and $L^4$-Ricci bounds. To eliminate curvature concentration loci that meet pre-existing quotient singularities, we introduce an orbifold-stopped curvature radius that keeps exterior necks inside the smooth regular locus and prove an equivariant static bubble-tree inequality preserving all orbifold points. To the extent permitted by Lean~4 (with Mathlib), these results are verified in Lean.\footnotemark
+\end{abstract}
+
+\maketitle
+\setcounter{footnote}{1}
+\footnotetext{\raggedright The shared Lean~4 formalization (covering this paper and its smooth-manifold companion: 8 unconditional core analytic, metric, and orthogonal-group engines, 2 structural consistency witnesses, and 8 conditional abstract deduction schemes, verified from standard axioms with \texttt{lake comparator} and \texttt{nanoda}~0.4.32; the Ricci-flow PDE and differential-geometry realizations remain in the paper) is available at \url{https://github.com/david44hello/paper_local-ricci-scalar-4d} (shared archive).}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.98\textwidth]{../figs/fig1_p2_4d_orbifold_landscape.pdf}
+\caption{Overview of closed-space scalar-curvature extension results for Ricci flow across dimensions. (a) Previously known results: smooth extension under bounded scalar curvature holds on closed three-manifolds \cite{Per02}, closed three-orbifolds \cite{KL14}, and closed smooth four-manifolds \cite{Ope26a,Ope26b} (pale green; see \cite{Goe26} for local and complete noncompact smooth four-manifolds), while closed counterexamples exist in dimensions $n \ge 5$ \cite{Ope26c} (red); smooth extension on closed four-orbifolds with isolated quotient singularities \cite{Sim20} remained open (dashed gray). (b) Theorem~1.1 (dark green) resolves closed four-orbifolds under uniform scalar-curvature bounds.}
+\label{fig:orbifold_landscape}
+\end{figure}
+
+\section{Introduction}
+
+Let $(O^4, g(t))$, $t \in [0, T)$ with $0 < T < \infty$, be a smooth orbifold Ricci flow ($\partial_t g = -2\operatorname{Ric}_g$) on a closed connected four-dimensional Riemannian orbifold with isolated quotient singularities $\{p_1, \dots, p_k\}$. Near each singular point $p_j$, we have a uniformizing chart $\widetilde{B}_j / \Gamma_j$ for a finite subgroup $\Gamma_j \subset O(4)$ acting freely on $S^3$. In Problems~1.3 and~1.35 of the American Institute of Mathematics Problem List (\emph{Geometric Flows and Riemannian Geometry}) and Question~1 of Bamler \cite{Bam18}, one asks whether $\sup |R(g(t))| = \infty$ at every finite-time singularity.
+
+For closed flows with $R(g(t)) \le R_0$, the known behavior splits by dimension $n$:
+\begin{enumerate}
+\item[(1)] At $n = 3$, bounded scalar curvature rules out finite-time singularities on closed manifolds \cite{Per02} and on closed three-orbifolds \cite{KL14}.
+\item[(2)] At $n \ge 5$, there exist closed flows with bounded scalar curvature and finite-time blowup \cite{Ope26c}.
+\item[(3)] At $n = 4$, closed smooth four-manifolds extend smoothly past $T$ under $|R| \le C_R$ \cite{Ope26a,Ope26b} via the $L^2$-curvature and orbifold-limit bounds of Bamler--Zhang \cite{BZ17} and Simon \cite{Sim15,Sim20}; we proved the local and complete noncompact smooth four-manifold cases in \cite{Goe26}.
+\end{enumerate}
+
+Simon \cite{Sim20} proved that a closed smooth four-manifold Ricci flow with $|R| \le C_R$ converges to a $C^0$ four-orbifold with finitely many isolated quotient points and continues as an orbifold flow. It remained open whether a smooth four-orbifold flow $(O^4, g(t))$ develops a finite-time singularity at a regular point or at an existing singular point $p_j$ under $R \le R_0$. We prove smooth extension on $O^4$ in Theorem~1.1 below.
+
+\begin{table}[t]
+\centering
+\caption{Main results proved in this paper.}
+\label{tab:orbifold_summary}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{4.30cm}>{\raggedright\arraybackslash}p{7.00cm}>{\raggedright\arraybackslash}p{1.55cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Setting / Hypothesis} & \textbf{Main Conclusion} & \textbf{Proof} \\
+\midrule
+Theorem~1.1 & Closed connected 4-orbifold $O^4$, global $R \le R_0$ & Uniform $|\operatorname{Rm}|$ bound and smooth extension on the same orbifold $O^4$ past $T$ & \S3 \\
+Theorem~2.1 & Oriented closed 4-orbifold $O^4$, $|R| \le C_R$ & Satake orbifold Gauss--Bonnet formula and global $L^2$-$\operatorname{Rm}$, $L^4$-$\operatorname{Ric}$ bounds & \S2 \\
+Lemma~A.2 & Isolated multi-chart locus $K_q$ meeting $O^4_{\mathrm{sing}}$ & Stopped-radius scale $\hat{a}(t)$, embedded quotient charts, and $\Gamma_j$-equivariant tree inequality & App.~A \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Smooth extension of closed four-orbifold Ricci flows]
+Let $(O^4, g(t))_{t \in [0, T)}$, $0 < T < \infty$, be a smooth orbifold Ricci flow on a closed connected four-dimensional Riemannian orbifold with isolated quotient singularities $\{p_1, \dots, p_k\}$, where each singular point $p_j$ has local uniformizing model $\widetilde{B}_j / \Gamma_j$ for a finite subgroup $\Gamma_j \subset O(4)$ acting freely on $S^3$. If
+\[
+\sup_{O^4 \times [0, T)} R(g(t)) \le R_0 < \infty,
+\tag{1.1}
+\]
+then $\sup_{O^4 \times [0, T)} |\operatorname{Rm}(g(t))|_{g(t)} < \infty$, the metrics $g(t)$ converge smoothly as $t \uparrow T$ to a smooth orbifold Riemannian metric $g_T$ on $O^4$, and there exists $\varepsilon > 0$ such that $g(t)$ extends smoothly to an orbifold Ricci flow on the same orbifold $O^4$ over $[0, T + \varepsilon)$.
+\end{theorem}
+
+\subsection{Outline of the Proof}
+
+We lay out the main steps in Figure~\ref{fig:orbifold_landscape} and Table~\ref{tab:orbifold_summary}, with the orbifold heat-kernel, slice-limit, and equivariant bubble-tree estimates placed in Appendix~A.
+
+First, after passing to the oriented double cover if needed, we excise geodesic $\varepsilon$-balls around each singular point $p_j$ and lift the odd-degree boundary density $\mathcal{B}$ to the $|\Gamma_j|$-sheeted smooth covers $\widetilde{B}_\varepsilon(\tilde{p}_j) \to B_\varepsilon(p_j)$. Letting $\varepsilon \downarrow 0$, we recover Satake's orbifold Gauss--Bonnet formula \cite{Sat57} for $\chi_{\mathrm{orb}}(O^4)$ and obtain Simon's global $L^2$-$\operatorname{Rm}$ and $L^4$-$\operatorname{Ric}$ bounds (Theorem~2.1).
+
+Next, we rule out curvature concentration as $t \uparrow T$ (Section~3 and Appendix~A). Whenever a concentration locus $K_q$ misses $O^4_{\mathrm{sing}}$ or lies inside one chart $B_j$, we lift to a smooth manifold cover and invoke \cite[Theorem~3.1]{Goe26}. Whenever $K_q$ meets $O^4_{\mathrm{sing}}$ across multiple charts, we stop the curvature radius at $O^4_{\mathrm{sing}}$ via $\hat{l} := \min\{l_g, d_{g(t)}(\cdot, O^4_{\mathrm{sing}})\}$, so we keep every exterior neck inside $O^4_{\mathrm{reg}}$ (Figure~\ref{fig:orbifold}). Since $\Gamma_j \subset SO(4)$ acts freely on $S^3$, we have $V(\tilde{p}_j) = 0$ for every $\Gamma_j$-equivariant gauge vector field $V$. We therefore keep all singular points $p_j$ fixed in the equivariant bubble-tree estimate (Lemma~A.2 and Proposition~A.3), and we obtain Theorem~1.1.
+
+\section{Orbifold Models, Lower Scalar Bound, and Satake Gauss--Bonnet}
+
+Throughout this paper, $(O^4, g(t))_{t \in [0, T)}$, $0 < T < \infty$, is a smooth orbifold Ricci flow on a closed connected four-dimensional Riemannian orbifold $O^4$ with isolated quotient singularities $\{p_1, \dots, p_k\}$, satisfying
+\[
+\sup_{O^4 \times [0, T)} R(g(t)) \le R_0 < \infty.
+\tag{2.1}
+\]
+
+
+
+
+
+By hypothesis, each singular point $p_j \in O^4_{\mathrm{sing}} := \{p_1, \dots, p_k\}$ has an open neighborhood $B_j \subset O^4$ modeled on $\widetilde{B}_j / \Gamma_j$, where $\widetilde{B}_j \subset \mathbb{R}^4$ is a $\Gamma_j$-invariant open ball centered at $\tilde{p}_j = 0$, $\Gamma_j \subset O(4)$ is a nontrivial finite subgroup acting freely on $S^3$, and $\pi_j : \widetilde{B}_j \to B_j$ is a smooth Riemannian orbifold covering map with $\tilde{g}_j(t) := \pi_j^* g(t)$ a smooth $\Gamma_j$-invariant Ricci flow on $\widetilde{B}_j \times [0, T)$. We shrink $B_1, \dots, B_k$ so that $\overline{B}_1, \dots, \overline{B}_k$ are pairwise disjoint.
+
+We first record two elementary orientation facts:
+\begin{enumerate}
+\item Every nontrivial element $\gamma \in O(4) \setminus SO(4)$ has determinant $-1$ on $\mathbb{R}^4$, so $+1$ and $-1$ both appear among its eigenvalues and $\gamma$ fixes a line in $\mathbb{R}^4$. Hence any finite subgroup $\Gamma_j \subset O(4)$ acting freely on $S^3$ satisfies $\Gamma_j \subset SO(4)$.
+\item If $O^4$ is globally non-orientable, we pass to its oriented double cover $\widehat{O}^4 \to O^4$ with the pulled-back orbifold Ricci flow $\hat{g}(t)$. Since $\Gamma_j \subset SO(4)$, each $p_j$ lifts to two isolated quotient singularities of $\widehat{O}^4$ with the same local group $\Gamma_j \subset SO(4)$; uniform curvature bounds and smooth convergence on $\widehat{O}^4$ descend directly to $O^4$, so we may assume $O^4$ is orientable.
+\end{enumerate}
+Since $O^4$ is compact, applying the minimum principle on compact orbifolds \cite[Section 5.2]{KL14} to $(\partial_t - \Delta) R = 2|\operatorname{Ric}|^2 \ge 0$, we have
+\[
+\inf_{O^4 \times [0, T)} R(g(t)) \ge \min\Bigl\{ \inf_{O^4} R(g(0)),\; 0 \Bigr\} > -\infty.
+\tag{2.2}
+\]
+Combining (2.1) and (2.2), we have a constant $C_R < \infty$ with $|R(g(t))| \le C_R$ on $O^4 \times [0, T)$.
+
+In Lemma~A.1 of Appendix~A, we prove the orbifold Sobolev inequality, heat-kernel bounds, volume and ball-inclusion estimates (A.3), and curvature-radius persistence and derivative bounds (A.4)--(A.5) via the orbifold exponential-map pullback on tangent covers. Next, we prove the orbifold Chern--Gauss--Bonnet identity and global $L^2$-curvature bound by $\varepsilon$-ball excision around the isolated quotient singularities.
+
+\begin{theorem}[Orbifold Chern--Gauss--Bonnet and global $L^2$-curvature bound]
+For the oriented closed four-orbifold Ricci flow $(O^4, g(t))_{t \in [0, T)}$ satisfying $|R(g(t))| \le C_R$, we have at every $t \in [0, T)$:
+\[
+\frac{1}{32\pi^2} \int_{O^4} \bigl(|\operatorname{Rm}|^2 - 4|\operatorname{Ric}|^2 + R^2\bigr)\,d\mu_{g(t)} = \chi_{\mathrm{orb}}(O^4) := \chi\Bigl(O^4 \setminus \{p_1, \dots, p_k\}\Bigr) + \sum_{j=1}^k \frac{1}{|\Gamma_j|}.
+\tag{2.3}
+\]
+In particular, there exists $C < \infty$ independent of $t \in [0, T)$ such that
+\[
+\sup_{t \in [0, T)} \int_{O^4} |\operatorname{Rm}(g(t))|_{g(t)}^2 \, d\mu_{g(t)} \le C,
+\qquad
+\int_0^T \int_{O^4} |\operatorname{Ric}(g(t))|_{g(t)}^4 \, d\mu_{g(t)}\,dt \le C.
+\tag{2.4}
+\]
+\end{theorem}
+
+
+\begin{proof}
+Fix $t \in [0, T)$. For small $\varepsilon > 0$, set $B_\varepsilon(p_j) := B_{g(t)}(p_j, \varepsilon) \Subset B_j$. Its preimage in the smooth uniformizing chart $(\widetilde{B}_j, \tilde{g}_j(t))$ is the smooth geodesic ball $\widetilde{B}_\varepsilon(\tilde{p}_j)$ about $\tilde{p}_j = 0$. The excised manifold $O_\varepsilon := O^4 \setminus \bigcup_{j=1}^k B_\varepsilon(p_j)$ is compact, oriented, and homotopy equivalent to $O^4 \setminus \{p_1, \dots, p_k\}$, with smooth boundary $\partial O_\varepsilon = \bigsqcup_{j=1}^k \partial B_\varepsilon(p_j)$.
+
+By Chern--Gauss--Bonnet with boundary \cite{Che45} on $(O_\varepsilon, g(t))$, we have
+\[
+\chi(O_\varepsilon) = \frac{1}{32\pi^2} \int_{O_\varepsilon} \bigl(|\operatorname{Rm}|^2 - 4|\operatorname{Ric}|^2 + R^2\bigr)\,d\mu_{g(t)} + \sum_{j=1}^k \int_{\partial B_\varepsilon(p_j)} \mathcal{B}_{\mathrm{out}(O_\varepsilon)}(g(t))\,d\sigma_{g(t)}.
+\tag{2.5}
+\]
+Here $\mathcal{B}$ is normalized so that $\int_{\partial B^4} \mathcal{B}_{\mathrm{out}(B^4)}(g_{\mathrm{Eucl}})\,d\sigma = +1$ on the unit Euclidean four-ball. Along $\partial B_\varepsilon(p_j)$, the outward normal to $O_\varepsilon$ is the inward normal to $B_\varepsilon(p_j)$. In dimension four, $\mathcal{B}$ is a sum of terms of odd degree ($1$ and $3$) in the second fundamental form $\mathrm{II}$. Lifting each boundary integral to the $|\Gamma_j|$-sheeted smooth cover $\partial \widetilde{B}_\varepsilon(\tilde{p}_j) \to \partial B_\varepsilon(p_j)$, we reverse the sign:
+\[
+\int_{\partial B_\varepsilon(p_j)} \mathcal{B}_{\mathrm{out}(O_\varepsilon)}(g(t))\,d\sigma_{g(t)}
+= -\frac{1}{|\Gamma_j|} \int_{\partial \widetilde{B}_\varepsilon(\tilde{p}_j)} \mathcal{B}_{\mathrm{out}(\widetilde{B}_\varepsilon)}(\tilde{g}_j(t))\,d\sigma_{\tilde{g}_j(t)}.
+\tag{2.6}
+\]
+Since $\tilde{g}_j(t)$ is smooth at $\tilde{p}_j$, the rescaled metric $\varepsilon^{-2}\tilde{g}_j(t)$ converges smoothly to $g_{\mathrm{Eucl}}$ on the unit ball. By scale invariance of $\int_{\partial \widetilde{B}_\varepsilon} \mathcal{B}\,d\sigma$, the lifted integral approaches $\chi(B^4) = 1$ as $\varepsilon \downarrow 0$. Letting $\varepsilon \downarrow 0$ in (2.5), we have (2.3), recovering Satake's orbifold Gauss--Bonnet formula \cite{Sat57} for isolated four-dimensional quotient singularities.
+
+Next, set $C_{\mathrm{sc}, O} := C_R + 1$, so $R + C_{\mathrm{sc}, O} \in [1, 2C_R + 1]$ on $O^4 \times [0, T)$, and define
+\[
+F_O(t) := \int_{O^4} \frac{|\operatorname{Ric}(g(t))|^2}{R(g(t)) + C_{\mathrm{sc}, O}}\,d\mu_{g(t)}.
+\tag{2.7}
+\]
+In each smooth local uniformizing chart, applying Simon's pointwise identity \cite[(3.2)]{Sim15} (dropping the nonpositive gradient-difference term $-2|\nabla\operatorname{Ric} - (R + C_{\mathrm{sc}, O})^{-1}\nabla R \otimes \operatorname{Ric}|^2/(R + C_{\mathrm{sc}, O}) \le 0$) and using $R + C_{\mathrm{sc}, O} \in [1, 2C_R + 1]$, we have
+\[
+(\partial_t - \Delta)\left(\frac{|\operatorname{Ric}|^2}{R + C_{\mathrm{sc}, O}}\right) \le C |\operatorname{Rm}||\operatorname{Ric}|^2 - c |\operatorname{Ric}|^4,
+\tag{2.8}
+\]
+where $c, C > 0$ depend only on $C_R$. We integrate (2.8) over $O^4$ using the orbifold divergence identity (A.6) and $\partial_t d\mu_{g(t)} = -R\,d\mu_{g(t)}$:
+\[
+F_O'(t) \le C \int_{O^4} |\operatorname{Rm}||\operatorname{Ric}|^2\,d\mu_{g(t)} - c \int_{O^4} |\operatorname{Ric}|^4\,d\mu_{g(t)} + C_R F_O(t).
+\tag{2.9}
+\]
+By Young's inequality, $C|\operatorname{Rm}||\operatorname{Ric}|^2 \le \frac{c}{2}|\operatorname{Ric}|^4 + C'|\operatorname{Rm}|^2$. From (2.3), we have
+\[
+\begin{aligned}
+\int_{O^4} |\operatorname{Rm}|^2\,d\mu_{g(t)}
+&= 32\pi^2 \chi_{\mathrm{orb}}(O^4) - \int_{O^4} R^2\,d\mu_{g(t)} + 4\int_{O^4} |\operatorname{Ric}|^2\,d\mu_{g(t)} \\
+&\le C_{1, O} + C_{2, O} F_O(t),
+\end{aligned}
+\tag{2.10}
+\]
+with $C_{1, O} := 32\pi^2 |\chi_{\mathrm{orb}}(O^4)|$ and $C_{2, O} := 4(2C_R + 1)$. Substituting (2.10) into (2.9), we have
+\[
+F_O'(t) + \frac{c}{2}\int_{O^4} |\operatorname{Ric}|^4\,d\mu_{g(t)} \le C_{3, O} F_O(t) + C_{4, O}
+\tag{2.11}
+\]
+on $[0, T)$. By Gronwall's inequality, we have $\sup_{t \in [0, T)} F_O(t) < \infty$, and from (2.10)--(2.11) we deduce (2.4).
+\end{proof}
+
+
+\section{Orbifold-Stopped Curvature Radius and Proof of Theorem 1.1}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{../figs/fig2_p2_orbifold_stopped_tree.pdf}
+\caption{Geometric constructions for closed four-orbifolds in Sections~2--3. (a) Excising geodesic $\varepsilon$-balls around the isolated quotient singularities $p_j$ and lifting the odd-degree boundary density $\mathcal{B}$ to the $|\Gamma_j|$-sheeted smooth cover $\widetilde{B}_\varepsilon(\tilde{p}_j) \to B_\varepsilon(p_j)$ yields Satake's orbifold Gauss--Bonnet formula and the global $L^2$-curvature bound (Theorem~2.1). (b) The orbifold-stopped curvature radius $\hat{l} = \min\{l_g, d_{g(t)}(\cdot, O^4_{\mathrm{sing}})\}$ confines exterior necks to the smooth regular locus $O^4_{\mathrm{reg}}$, while compact orbifold charts $B_j \cong \widetilde{B}_j/\Gamma_j$ retain uniform quotient-normal radii and $V(\tilde{p}_j) = 0$ (Lemma~A.2); concentration loci are eliminated either by smooth uniformizing pullback to \cite[Theorem~3.1]{Goe26} (Case~1: $K_q \subset O^4_{\mathrm{reg}}$ or $K_q \subset B_j$) or by $\Gamma_j$-equivariant bubble-tree analysis (Case~2).}
+\label{fig:orbifold}
+\end{figure}
+
+Two geometric features distinguish a closed four-orbifold from a smooth four-manifold when eliminating curvature concentration loci (Figure~\ref{fig:orbifold}). First, the un-stopped orbifold curvature radius $l_g(y, t)$ stays strictly positive at a flat quotient singularity $\mathbb{R}^4/\Gamma_j$, so an exterior neck calibrated only by $l_g$ could intersect $O^4_{\mathrm{sing}}$. To keep every exterior neck strictly inside the smooth regular locus $O^4_{\mathrm{reg}} := O^4 \setminus O^4_{\mathrm{sing}}$, we introduce the \emph{orbifold-stopped curvature radius}
+\[
+\hat{l}(y, t) := \min\bigl\{ l_g(y, t),\; d_{g(t)}(y, O^4_{\mathrm{sing}}) \bigr\} \qquad \bigl(\hat{l}(p_j, t) := 0 \text{ for } p_j \in O^4_{\mathrm{sing}}\bigr),
+\tag{3.1}
+\]
+while retaining $l_g(y, t)$ for local PDE and derivative bounds (A.4)--(A.5). Second, when a concentration locus meets $O^4_{\mathrm{sing}}$ across multiple charts, the static tree inequality of \cite{Ope26b} must preserve every pre-existing orbifold point $p_j$. Since each isotropy group $\Gamma_j \subset SO(4)$ acts freely on $S^3$, it fixes no nonzero tangent vector in $T_{\tilde{p}_j}\widetilde{B}_j = \mathbb{R}^4$. Hence $V(\tilde{p}_j) = 0$ for every $\Gamma_j$-equivariant gauge vector field $V$, and the exponential map $\exp_b(V)$ of the background orbifold metric $b$ descends to a smooth orbifold diffeomorphism preserving every $p_j$. We verify the stopped-radius slice limits, embedded quotient-normal charts, and equivariant tree inequality in Lemma~A.2 and Proposition~A.3 of Appendix~A.
+
+\begin{proof}[Proof of Theorem 1.1]
+By Theorem 2.1 and Lemma A.1, $(O^4, g(t))_{t \in [0, T)}$ obeys $|R| \le C_R$, the volume and ball-inclusion bounds (A.3), persistence and derivative bounds (A.4)--(A.5), and the global energy bounds (2.4).
+
+\emph{Uniform distance convergence and finiteness of the concentration set.}
+By (A.3)--(A.5) and (2.4), the $4r$-separated ball-covering, distance-convergence, nested Hausdorff-limit, and persistence arguments of \cite[Sections 3.2 and 3.5, p. 19]{Ope26a} apply to the orbifold balls $B_{g(t)}(x, r)$. For each $r \in (0, l_0/4]$, at most $N_0$ balls of radius $4r$ cover $\{x \in O^4 : l_g(x, t) < r\}$. Also, $d_{g(t)}$ converges uniformly on $O^4 \times O^4$ as $t \uparrow T$ to a continuous pseudodistance $d_T$ with compact metric quotient $\pi_Z : (O^4, d_T) \to (Z, d_Z)$. We collect the curvature-concentration images into the finite set
+\[
+\mathcal{C} := \{q_1, \dots, q_N\} \subset Z, \qquad N \le C \varepsilon_0^{-1} \sup_{t \in [0, T)} \int_{O^4} |\operatorname{Rm}|^2\,d\mu_{g(t)} < \infty,
+\tag{3.2}
+\]
+where $\varepsilon_0 > 0$ is the universal curvature-energy quantum. Outside $\pi_Z^{-1}(\mathcal{C})$, the metrics $g(t)$ converge smoothly on compact subsets of $O^4 \setminus \pi_Z^{-1}(\mathcal{C})$ as $t \uparrow T$, in local uniformizing charts near $O^4_{\mathrm{sing}} \setminus \pi_Z^{-1}(\mathcal{C})$.
+
+\emph{Isolation and elimination of a concentration locus.}
+Suppose for contradiction that $\mathcal{C} \neq \emptyset$, and fix $q \in \mathcal{C}$ with compact fiber $K_q := \pi_Z^{-1}(q) \subset O^4$. Since $\mathcal{C} \cup \pi_Z(O^4_{\mathrm{sing}})$ is finite and $d_{g(t)} \to d_T$ uniformly, we pick small $\delta_1 > 0$ and late $t_0 \in [T/4, T)$ so that the nested $d_T$-neighborhoods of $K_q$ of radii $\frac{1}{8}\delta_1, \frac{1}{4}\delta_1, \delta_1, \frac{3}{2}\delta_1, 2\delta_1$,
+\[
+U_{q, 0} \Subset U_{q, 1} \Subset U_{q, 2} \Subset \Omega_{q, 0} \Subset U_q,
+\]
+satisfy $\pi_Z(\overline{U}_q) \cap ((\mathcal{C} \cup \pi_Z(O^4_{\mathrm{sing}})) \setminus \{q\}) = \emptyset$. Both the outer collar $A_q := U_q \setminus \overline{\Omega}_{q, 0} \subset O^4_{\mathrm{reg}} \setminus \pi_Z^{-1}(\mathcal{C})$ and the shell $U_{q, 1} \setminus U_{q, 0}$ have smooth convergence $g(t) \to g_T$ with uniform geometry on $[t_0, T)$.
+
+We split the compact concentration fiber $K_q = \pi_Z^{-1}(q)$ into two cases:
+\begin{enumerate}
+\item[(1)] Suppose $K_q \cap O^4_{\mathrm{sing}} = \emptyset$, or $K_q \subset B_j$ for a single uniformizing chart $B_j = \widetilde{B}_j / \Gamma_j$. We shrink $\delta_1$ so that $\overline{U}_q \subset O^4_{\mathrm{reg}}$ or $\overline{U}_q \Subset B_j$. From Proposition~A.3(1), on the smooth manifold cover $\widetilde{U}_q$ we have all local energy, volume, ball-inclusion, and distance-convergence hypotheses of \cite[Theorem~3.1]{Goe26}. We therefore rule out curvature concentration on $\widetilde{K}_q$, a contradiction.
+\item[(2)] Suppose $K_q$ meets $O^4_{\mathrm{sing}}$ and lies in no single chart $B_j$. We work on the buffered orbifold cores at the stopped scale $\hat{a}(t)$ of (A.8), setting $\hat{a}_i := \hat{a}(t_i)$ and $\tilde{a}_i(t) := \hat{a}(t_i + \hat{a}_i^2 t)$ along the rescaled intervals $I = [-\theta, 1 + \theta]$. Every point of $K_q \cap O^4_{\mathrm{sing}}$ lies within $O(\hat{a}(t))$ of the maximizer $y_t$, and all exterior necks lie in $O^4_{\mathrm{reg}}$. From Lemma~A.2, we have uniform embedded quotient-normal charts on the compact cores together with the $\Gamma_j$-equivariant static tree estimate. From Proposition~A.3(2), the normalized Ricci and gluing defect $K_i$ of \cite{Ope26a,Goe26} satisfies $K_i \to 0$, yielding isometric root limits $X_0 \cong X_1$. We thus contradict the definite scale jump of $\tilde{a}_i(t)$.
+\end{enumerate}
+
+\emph{Smooth orbifold continuation.}
+Since both cases fail, we have $\mathcal{C} = \emptyset$. By compactness of $O^4$, we have
+\[
+\sup_{O^4 \times [0, T)} |\operatorname{Rm}(g(t))|_{g(t)} < \infty.
+\]
+From $|\operatorname{Ric}| \le C$, we have uniform metric equivalence on slightly smaller uniformizing charts inside each $B_j$, and from local Shi estimates we obtain uniform bounds $|\nabla^k \operatorname{Rm}|_{g(t)} \le C_k$ on $O^4 \times [T/2, T)$ for all $k \ge 0$. Each lift $\tilde{g}_j(t)$ converges smoothly and $\Gamma_j$-invariantly to a limit $\tilde{g}_{j, T}$. We patch these limits to form a smooth orbifold metric $g_T$ on $O^4$. From short-time existence for orbifold Ricci flow \cite[Section 5.2]{KL14} starting at $(O^4, g_T)$, all time derivatives $\partial_t^m g(t)$ match continuously at $T$ via $\partial_t g = -2\operatorname{Ric}_g$, and we obtain a smooth extension of $g(t)$ to $O^4 \times [0, T + \varepsilon)$ for some $\varepsilon > 0$.
+\end{proof}
+
+
+
+\section{Discussion}
+
+We have proved in Theorem~1.1 that a smooth Ricci flow $(O^4, g(t))$ on a closed four-orbifold with isolated quotient points $\{p_1, \dots, p_k\}$ and $R \le R_0$ extends smoothly past $T$. By geodesic excision, we recover Satake's Gauss--Bonnet formula and global $L^2$-$\operatorname{Rm}$ and $L^4$-$\operatorname{Ric}$ bounds (Theorem~2.1). With the stopped radius $\hat{l} = \min\{l_g, d_{g(t)}(\cdot, O^4_{\mathrm{sing}})\}$, we keep every exterior neck inside $O^4_{\mathrm{reg}}$, and by $\Gamma_j$-equivariance we hold each singular point $p_j$ fixed in the bubble-tree gauge.
+
+\medskip
+\noindent\textbf{Open Question 4.1.} Does Theorem~1.1 hold on closed four-orbifolds with one-dimensional or two-dimensional singular strata? Or do there exist flows with $R \le R_0$ whose curvature blows up along a positive-dimensional singular stratum?
+
+\medskip
+\noindent\textbf{Open Question 4.2.} Does smooth continuation under $R \le R_0$ hold on complete noncompact four-orbifolds with finite Perelman entropy and infinitely many isolated singular points $p_j$ of uniformly bounded isotropy order $|\Gamma_j| \le N_0$?
+
+\appendix
+
+\section{Four-Orbifold Heat-Kernel, Slice-Limit, and Elimination Estimates}
+
+In this appendix we establish the analytic and geometric estimates for the closed connected oriented four-orbifold Ricci flow $(O^4, g(t))_{t \in [0, T)}$ satisfying $|R(g(t))| \le C_R$ (from (2.1)--(2.2)) used in Sections~2--3.
+
+\subsection{Orbifold Heat Kernel and Curvature-Radius Bounds}
+
+
+We verify that the heat-localization and curvature-radius persistence framework of \cite[Section 3.1]{Ope26a} carries over verbatim to the closed four-orbifold $(O^4, g(t))_{t \in [0, T)}$.
+
+\begin{lemma}[Orbifold Sobolev, heat kernel, and Perelman entropy bounds]
+On the closed four-orbifold $(O^4, g(t))_{t \in [0, T)}$ satisfying $|R(g(t))| \le C_R$, there exist constants $C_S, c_1, C_1 > 0$ depending only on $(O^4, g(0)), T, C_R$ such that:
+\begin{enumerate}
+\item (Initial orbifold Sobolev inequality)\emph{ }For every smooth orbifold function $u \in C^\infty(O^4)$,
+\[
+\|u\|_{L^4(O^4, g(0))}^2 \le C_S \Bigl( \|\nabla u\|_{L^2(O^4, g(0))}^2 + \|u\|_{L^2(O^4, g(0))}^2 \Bigr).
+\tag{A.1}
+\]
+\item (Orbifold heat and conjugate heat kernels)\emph{ }For $0 \le s < t < T$, the forward heat operator $\partial_t - \Delta_{g(t)}$ and the conjugate heat operator $-\partial_s - \Delta_{g(s)} + R_{g(s)}$ admit unique smooth positive orbifold fundamental solutions $K_O(x, t; y, s)$ satisfying $\int_{O^4} K_O(x, t; y, s)\,d\mu_{g(s)}(y) = 1$, and Perelman's entropy density $v := \{\tau(2\Delta f - |\nabla f|^2 + R) + f - 4\}u$ for $u = K_O(x, t; \cdot, s) = (4\pi\tau)^{-2} e^{-f}$ ($\tau = t - s$) satisfies
+\[
+\bigl(\partial_\tau - \Delta_{g(s)} + R_{g(s)}\bigr) v = -2\tau \Bigl|\operatorname{Ric}_{g(s)} + \nabla^2 f - \frac{g(s)}{2\tau}\Bigr|^2 u \le 0
+\tag{A.2}
+\]
+pointwise in every smooth local uniformizing chart, with $v \le 0$ everywhere on $O^4 \times [0, t)$.
+\item (Uniform heat-kernel, volume, ball-inclusion, and persistence estimates)\emph{ }There exist a small cap $l_0 > 0$ and constants $c_{\mathrm{orb}}, C_{\mathrm{orb}}, C_k > 0$ such that for all $x \in O^4$, $t \in [T/4, T)$, and $0 < r \le l_0$,
+\[
+\begin{aligned}
+c_{\mathrm{orb}} r^4 \le \operatorname{Vol}_{g(t)}\bigl(B_{g(t)}(x, r)\bigr) &\le C_{\mathrm{orb}} r^4, \\
+B_{g(s_1)}(x, c_{\mathrm{orb}} r) &\subset B_{g(s_2)}(x, C_{\mathrm{orb}} r) \qquad (|s_1 - s_2| \le c_{\mathrm{orb}} r^2),
+\end{aligned}
+\tag{A.3}
+\]
+and the orbifold spatial curvature radius $l_g(x, t) := \sup\{0 < r \le l_0 : \sup_{B_{g(t)}(x, r)} |\operatorname{Rm}(g(t))| \le r^{-2}\}$ satisfies two-sided time persistence:
+\[
+l_g(x, s) \in \bigl[c_1 l_g(x, t),\; C_1 l_g(x, t)\bigr] \qquad \text{whenever } |s - t| \le c_1 l_g(x, t)^2,
+\tag{A.4}
+\]
+together with the derivative estimates
+\[
+|\nabla^k \operatorname{Rm}|(x, t) \le C_k l_g(x, t)^{-2-k},
+\qquad
+|\nabla^k \operatorname{Ric}|(x, t) \le C_k l_g(x, t)^{-1-k}
+\tag{A.5}
+\]
+for every integer $k \ge 0$ (evaluated in the smooth local uniformizing chart at $x$).
+\end{enumerate}
+\end{lemma}
+
+
+\begin{proof}
+For (1), we cover $O^4$ by finitely many uniformizing charts $\pi_\alpha : \widetilde{U}_\alpha \to U_\alpha = \widetilde{U}_\alpha / \Gamma_\alpha$ ($\Gamma_\alpha$ finite) with a subordinate orbifold partition of unity $\{\psi_\alpha^2\}$, where each $\psi_\alpha$ lifts to a $\Gamma_\alpha$-invariant function $\tilde{\psi}_\alpha \in C_c^\infty(\widetilde{U}_\alpha)$. On each smooth chart $\widetilde{U}_\alpha$, we apply the Euclidean Sobolev inequality to $\tilde{\psi}_\alpha (u \circ \pi_\alpha)$ and absorb the finite factor $\sqrt{|\Gamma_\alpha|}$ when passing from the lifted $L^4$-norm squared to downstairs $L^2$-energy. Summing over $\alpha$, we have (A.1).
+
+For (2), we work equivariantly in local uniformizing models \cite[Sections 5.1--5.2]{KL14}. The compact parabolic solution operators of $\partial_t - \Delta_{g(t)}$ on $L^2(O^4)$ and their $L^2$-adjoints (solving $-\partial_s - \Delta_{g(s)} + R_{g(s)} = 0$) are smoothing in orbifold Sobolev spaces $H^k(O^4)$. Thus they admit unique smooth positive orbifold fundamental solutions $K_O(x, t; y, s)$. Positivity and unit mass in $y$ follow from the orbifold maximum principle \cite[Section 5.2]{KL14} and integration by parts below. Since $O^4_{\mathrm{sing}}$ is finite (codimension $4$) and orbifold tensors lift smoothly to $\widetilde{B}_j$, Stokes's theorem holds with no boundary terms on $O^4$: for any smooth orbifold vector field $X$,
+\[
+\int_{O^4} \operatorname{div}_{g(t)} X \, d\mu_{g(t)} = \lim_{\varepsilon \downarrow 0} \int_{O^4 \setminus \bigcup_j B_\varepsilon(p_j)} \operatorname{div}_{g(t)} X \, d\mu_{g(t)} = 0,
+\tag{A.6}
+\]
+since the boundary integral over $\partial B_\varepsilon(p_j)$ is $O(\varepsilon^3) \to 0$. By the integrated Perelman entropy formula for smooth terminal densities (before invoking $v \le 0$, as in \cite[Section 3.1, pp. 8--9]{Ope26a}), from the orbifold Sobolev inequality (A.1) we have a uniform Nash inequality on $(O^4, g(t))$, and hence $K_O(x, t; y, s) \le C(t - s)^{-2}$.
+
+Perelman's integration-by-parts computations \cite[Section 3.1, Equations (3.3)--(3.6)]{Ope26a} then apply. First, from (A.1) we bound $\int_{O^4} v\,d\mu_{g(0)}$ uniformly from below for $0 < \tau \le T + 1$. Next, at a fixed terminal time, take a smooth nonnegative orbifold function $d_*^2 \in C^\infty(O^4)$ agreeing with squared terminal orbifold distance to $p$ near $p$ and vanishing only at $p$. If $p = p_j \in O^4_{\mathrm{sing}}$, the Gaussian $(4\pi\tau)^{-2} e^{-d_*^2/(4\tau)}$ has mass tending to $|\Gamma_j|^{-1}$ on $O^4$ as $\tau \downarrow 0$. Normalizing to unit mass via $\rho_\tau := (1 + o(1))|\Gamma_j|(4\pi\tau)^{-2} e^{-d_*^2/(4\tau)}$, we shift the terminal Jensen upper bound in \cite[Section 3.1, p. 9]{Ope26a} to
+\[
+\limsup_{\tau \downarrow 0} \int_{O^4} (f - 2)\zeta u\,d\mu \le -\zeta(p_j)\log|\Gamma_j| \le 0,
+\]
+keeping the nonpositive sign. Hence $v \le 0$ everywhere on $O^4 \times [0, t)$ and $K_O(p, t; p, s) \ge c(t - s)^{-2}$ \cite[Equation (3.5)]{Ope26a}.
+
+For (3), the maximum-principle bounds $|\nabla U| \le C h^{-1/2}$ and $|\partial_t U| = |\Delta U| \le C/h$ for bounded forward orbifold heat solutions \cite[Equation (3.6)]{Ope26a} hold on $O^4$, since any interior maximum lifts to a smooth interior maximum in a local uniformizing chart \cite[Section 5.2]{KL14}. Since the limiting volume ratio at every point (including $p_j$, where it equals $\omega_4 / |\Gamma_j| > 0$) is positive, by forward-kernel superlevel comparison we have the two-sided volume bounds and ball inclusions (A.3), along with the monotone Lipschitz cutoffs $\chi^\pm$ of \cite[Equations (3.7)--(3.8)]{Ope26a}.
+
+To prove the curvature-radius bootstrap (A.4) and derivative bounds (A.5) without assuming any lower bound on the initial uniformizing chart sizes $B_j$ relative to $l_g(x, t)$ or injectivity of $\exp$, we use the \emph{orbifold exponential-map pullback} on the tangent cover (\cite[Lemma 2.16]{KL14}; compare \cite[pp. 28--29]{BZ17}). Suppose $|\operatorname{Rm}(g(s))| \le C l^{-2}$ on $B_{g(s)}(x, c l) \times [t - c l^2, t]$, where the tangent cone at $x$ is $\mathbb{R}^4 / \Gamma_x$ ($\Gamma_x = \{1\}$ for $x \in O^4_{\mathrm{reg}}$ and $\Gamma_x = \Gamma_j$ for $x = p_j$). Take $c_0 < \min\{c/2, \pi / (4\sqrt{C})\}$. Then the orbifold exponential map
+\[
+\pi_{\exp} := \exp_x^{g(t)} : B_{\mathbb{R}^4}(0, c_0 l) \longrightarrow B_{g(t)}(x, c_0 l) \subset O^4
+\]
+has no conjugate points along radial geodesics and is a smooth $\Gamma_x$-equivariant local orbifold immersion across $0$, even when $x = p_j$.
+
+Choose $c_0' l^2$ small enough by a first-exit check along radial rays so that $\pi_{\exp}(B_{\mathbb{R}^4}(0, c_0 l)) \subset B_{g(s)}(x, c l)$ for all $s \in [t - c_0' l^2, t]$. The pullback $\hat{g}(s) := \pi_{\exp}^* g(s)$ is a smooth Riemannian Ricci flow on the fixed Euclidean ball $B_{\mathbb{R}^4}(0, c_0 l) \times [t - c_0' l^2, t]$ with $|\operatorname{Rm}(\hat{g}(s))| \le C l^{-2}$ and $|R(\hat{g}(s))| \le C_R$. By Jacobi-field comparison at $s = t$ and integrating $\partial_s \hat{g} = -2\widehat{\operatorname{Ric}}$ over $[t - c_0' l^2, t]$, we have $\frac{1}{2} g_{\mathrm{Eucl}} \le \hat{g}(s) \le 2 g_{\mathrm{Eucl}}$. By local Shi bounds \cite{Shi89} on $B_{\mathbb{R}^4}(0, c_0 l)$, we control all normal-coordinate derivatives of $\hat{g}(s)$ and hence the coefficients of $\Delta_{\hat{g}(s)}$. By interior parabolic regularity for $\partial_s \widehat{\operatorname{Ric}} = \Delta \widehat{\operatorname{Ric}} + 2\widehat{\operatorname{Rm}}(\widehat{\operatorname{Ric}}) - 2\widehat{\operatorname{Ric}}^2$ (\cite[(3.11)--(3.12)]{Ope26a}), we have $|\nabla^k \operatorname{Rm}| \le C_k l^{-2-k}$ and $|\nabla^k \operatorname{Ric}| \le C_k l^{-1-k}$. Thus we close the compact-orbifold bootstrap of \cite[Section 3.1]{Ope26a} and prove (A.4)--(A.5).
+\end{proof}
+
+
+
+\subsection{Orbifold Slice Limits, Stopped-Radius Scale, and Equivariant Tree Inequality}
+
+Recall from (3.1) the orbifold-stopped curvature radius $\hat{l}(y, t) := \min\{l_g(y, t),\, d_{g(t)}(y, O^4_{\mathrm{sing}})\}$.
+
+\begin{lemma}[Orbifold slice limits, stopped-radius scale, and equivariant tree inequality]
+Let $(O^4, g(t))_{t \in [0, T)}$ satisfy Lemma A.1 and Theorem 2.1, and suppose a concentration point $q \in \mathcal{C}$ in the limit quotient $\pi_Z : (O^4, d_T) \to (Z, d_Z)$ has collapsed preimage $K_q := \pi_Z^{-1}(q)$ intersecting $O^4_{\mathrm{sing}}$, isolated inside nested buffered orbifold neighborhoods $U_{q, 0} \Subset U_{q, 1} \Subset U_{q, 2} \Subset \Omega_{q, 0} \Subset U_q$ with smooth regular boundary collar $A_q := U_q \setminus \overline{\Omega}_{q, 0} \subset O^4_{\mathrm{reg}}$. Then:
+\begin{enumerate}
+\item (Stopped-radius volume bound, orbifold limits, and $\hat{l}$-convergence)\emph{ }For every $r \in (0, l_0/4]$ and $t \in [t_0, T)$,
+\[
+\begin{aligned}
+\operatorname{Vol}_{g(t)}\bigl(\{y \in O^4 : \hat{l}(y, t) < r\}\bigr)
+&\le \operatorname{Vol}_{g(t)}\bigl(\{y \in O^4 : l_g(y, t) < r\}\bigr) + \sum_{j=1}^k \operatorname{Vol}_{g(t)}\bigl(B_{g(t)}(p_j, r)\bigr) \\
+&\le C_{\mathrm{bad}, O}\, r^4.
+\end{aligned}
+\tag{A.7}
+\]
+For any centers $x_i \in U_{q, 1}$, scales $h_i \downarrow 0$, and times $t_i \uparrow T$, a subsequence of $(O^4, h_i^{-2} g(t_i), x_i)$ converges in the pointed Gromov--Hausdorff sense to a complete noncollapsed Ricci-flat ALE four-orbifold $(X, d_X, x_\infty)$ with $|X_{\mathrm{sing}}| \le N_{\mathrm{sing}}$; convergence is smooth on compact subsets of $X_{\mathrm{reg}} := X \setminus X_{\mathrm{sing}}$.
+
+Every pre-existing orbifold point $p_j \in O^4_{\mathrm{sing}}$ at bounded $h_i^{-1} d_{g(t_i)}$-distance from $x_i$ survives as a non-Euclidean singular point $\bar{p}_j \in X_{\mathrm{sing}}$, with upper volume ratio at most $\omega_4 / |\Gamma_j|$ at all radii. Its asymptotic end $\mathbb{R}^4 / \Gamma_\infty$ therefore satisfies $|\Gamma_\infty| \ge |\Gamma_j|$ (strictly when $X$ is nonflat; equality forces $X$ to be a flat quotient cone). Conversely, every point of $X_{\mathrm{sing}}$ arises either from an inherited mark $p_j$ or from curvature violations $l_g(w_i, t_i)/h_i \to 0$. For every sequence $z_i \to z \in X$,
+\[
+\lim_{i \to \infty} \frac{\hat{l}(z_i, t_i)}{h_i} = \lambda_X(z) := \sup\bigl\{r > 0 : B_X(z, r) \subset X_{\mathrm{reg}} \text{ and } |\operatorname{Rm}_X| \le r^{-2} \text{ on } B_X(z, r)\bigr\},
+\]
+which vanishes on $X_{\mathrm{sing}}$ and stays strictly positive on $X_{\mathrm{reg}}$.
+\item (Detection threshold, late-time positivity, and smooth exterior necks)\emph{ }Let $\mathcal{M}_{\mathrm{lim}}$ be the class of nonflat limits in part (1). There exists $c_* > 0$, depending only on the uniform noncollapsing, upper volume ratio, energy bound $E$, and singular-set bound $N_{\mathrm{sing}}$ of $\mathcal{M}_{\mathrm{lim}}$, such that every $X \in \mathcal{M}_{\mathrm{lim}}$ satisfies
+\[
+\sup_{z \in X_{\mathrm{reg}}} \lambda_X(z)^2 |\operatorname{Rm}_X|(z) \ge 2 c_*.
+\]
+Fix a continuous cutoff $\psi : [0, 1] \to [0, \infty)$ vanishing on $[0, c_*/2]$ and at least $1/2$ on $[c_*, 1]$, and define the orbifold-stopped outermost scale
+\[
+\hat{a}(t) := \sup_{y \in U_{q, 1}} \hat{l}(y, t)\, \psi\bigl(\hat{l}(y, t)^2 |\operatorname{Rm}(g(t))|(y)\bigr). \tag{A.8}
+\]
+For all late times $t \in [t_*, T)$, $\hat{a}(t)$ is strictly positive, continuous, and attained strictly inside $U_{q, 0}$, with $\hat{a}(t) \to 0$ as $t \uparrow T$. Every maximizer $y_t \in U_{q, 0}$ satisfies $\hat{l}(y_t, t) \asymp l_g(y_t, t) \asymp \hat{a}(t)$, and all points of $K_q \cap O^4_{\mathrm{sing}}$ sit within distance $O(\hat{a}(t))$ of $y_t$. Hence, setting $\hat{a}_i := \hat{a}(t_i)$ and taking a sufficiently large geometric constant $N_{\mathrm{geom}}$, the exterior annulus $\{N_{\mathrm{geom}} \hat{a}_i \le r \le \delta_1/4\}$ and every shrinking physical outer radius $\epsilon_i R_i^{\mathrm{out}} \to 0$ stay smooth and miss $O^4_{\mathrm{sing}}$.
+\item (Maximal finite bubble tree and embedded quotient orbifold charts)\emph{ }Extracting a maximal finite list of inequivalent nonflat bubbles (including nonflat children forming strictly below an inherited tip $p_j$, each carrying curvature energy at least $\varepsilon_0$ on a disjoint regular patch), we form a finite rooted bubble tree.
+
+At any unjoined inherited tip $p_j$ in a compact vertex core $K_v$ at scale $h_{v, i}$, the rescaled metric $\tilde{g}_i := h_{v, i}^{-2} g(t_i)$ has uniformly bounded curvature and covariant derivatives on a fixed vertex-unit ball $B_{\tilde{g}_i}(p_j, \rho_v)$. The maximal radius $r_i$ on which $\exp_{p_j}^{\tilde{g}_i}/\Gamma_j$ is an embedded normal orbifold chart at $p_j$ (\cite[Definition 2.20]{KL14}) satisfies a uniform lower bound $r_i \ge r_v > 0$. We thus have rescaled orbifold embeddings
+\[
+\Phi_{v, i} : K_v \hookrightarrow O^4, \qquad \Phi_{v, i}^* \tilde{g}_i \longrightarrow g_{X_v} \quad \text{in } C^\infty,
+\]
+lifting $\Gamma_j$-equivariantly on embedded uniformizing charts $\widetilde{U}_j \to U_j = \widetilde{U}_j / \Gamma_j$ of fixed vertex-unit radius with fixed isotropy $\Gamma_j$.
+\item (Stopped-radius segment bounds, buffered intervals, and interior parabolic bounds)\emph{ }Replacing $l$ by $\hat{l}$ in \cite[Lemmas 3.5--3.7 and Corollary 3.9]{Ope26a}, while keeping $l_g$ for local PDE bounds on stopped-regular charts and using the embedded uniformizing charts of part (3) on compact orbifold cores, we have the minimizing-segment estimate and the stopped-radius distance variation \cite[(3.26)]{Ope26a}.
+
+We also track good and persistently bad material labels (each $p_j$ satisfies $\hat{l}(p_j, t) \equiv 0$ and tracks to a fixed tip) and construct smooth exterior neck charts \cite[(3.27)]{Ope26a} on shrinking outer radii $\epsilon_i R_i^{\mathrm{out}} \to 0$. We find buffered intervals $I = [-\theta, 1 + \theta]$ where the rescaled scale $\tilde{a}_i(t) := \hat{a}(t_i + \hat{a}_i^2 t)$ changes by a definite factor between $t = 0$ and $t = 1$, the interior parabolic bound \cite[Proposition 4.6]{Ope26a}, and (once the normalized Ricci and gluing defect $K_i$ of \cite{Ope26a,Goe26} satisfies $K_i \to 0$ by part (5)) the Ricci envelope and endpoint comparison \cite[Lemmas 6.6--6.7 and Proposition 6.8]{Ope26a}.
+\item (Equivariant extension of \cite[Theorem 2.2]{Ope26b} on compact orbifold trees)\emph{ }Consider any fixed finite rooted tree with smooth cylindrical quotient ends and compact four-orbifold vertex cores $K_v$ having finitely many isolated quotient points $p_j$ (satisfying \cite[Section 2.1]{Ope26b} and converging smoothly equivariantly by part (3)). On every such tree, the static tree inequality \cite[Theorem 2.2]{Ope26b} holds in $\Gamma_j$-equivariant orbifold Sobolev spaces.
+\end{enumerate}
+\end{lemma}
+
+
+\begin{proof}
+For (1), combining (A.3), (2.4), and the $4r$-separated ball covering of \cite[Lemma~C.1(1)]{Goe26} for $\{l_g < r\}$ with the $k$ balls $B_{g(t)}(p_j, r)$ covering $\{d_{g(t)}(\cdot, O^4_{\mathrm{sing}}) < r\}$, we have (A.7). For centers $x_i \in U_{q, 1}$, scales $h_i \downarrow 0$, and times $t_i \uparrow T$, from (A.3) we have local doubling and pointed Gromov--Hausdorff precompactness. Passing to a subsequence, we find a complete noncollapsed limit $(X, d_X, x_\infty)$. By (A.7), we have an exceptional set $X_{\mathrm{sing}} \subset X$ with
+\[
+|X_{\mathrm{sing}}| \le N_0 + k =: N_{\mathrm{sing}}, \qquad \inf_i \frac{l_g(z_i, t_i)}{h_i} > 0 \quad (z_i \to z \in X_{\mathrm{reg}} := X \setminus X_{\mathrm{sing}}),
+\]
+and from (A.4)--(A.5) we have smooth Ricci-flat Cheeger--Gromov convergence on compact subsets of $X_{\mathrm{reg}}$.
+
+At any pre-existing tip $p_j \in O^4_{\mathrm{sing}}$, from (2.4) and (A.5) (as in \cite[Lemma~C.1(1)]{Goe26}) we have $\int_{B_{h_i^{-2} g(t_i)}(p_j, R)} |\widetilde{\operatorname{Ric}}|^3 = O(h_i^2)$ and polar comparison error $O(h_i^{1/2}) \to 0$ by \cite[(3.15)--(3.16)]{Ope26a}. Applying the polar volume-ratio estimate \cite[(3.15)--(3.18)]{Ope26a} from $p_j$ with $\operatorname{Vol}(S^3/\Gamma_j) = 2\pi^2 / |\Gamma_j|$ and stopping radial integration at the cut time or the first orbifold tip $p_{j'}$ (no minimizing geodesic passes through an isolated tip, the endpoint has zero volume, and truncating the nonnegative Jacobian adds a nonpositive jump), we propagate $\omega_4 / |\Gamma_j|$ to every $r > 0$ and have
+\[
+\frac{\operatorname{Vol}\bigl(B_X(\bar{p}_j, r)\bigr)}{\omega_4 r^4} \le \frac{1}{|\Gamma_j|} \quad (\forall\, r > 0) \implies |\Gamma_\infty|^{-1} \le |\Gamma_j|^{-1}, \qquad |\Gamma_\infty| \ge |\Gamma_j|.
+\]
+Since a smooth Euclidean point has limiting volume ratio $1 > |\Gamma_j|^{-1}$, we have $\bar{p}_j \in X_{\mathrm{sing}}$ for every bounded-distance inherited tip. Equality $|\Gamma_\infty| = |\Gamma_j|$ occurs only when $X$ is a flat volume cone, and $|\Gamma_\infty| > |\Gamma_j|$ when $X$ is nonflat.
+
+From \cite[Sections 3.3--3.4]{Ope26a} (summable polar comparison, point-picking, nonseparation, and puncture removal), no hidden energy concentrates at smooth limit points; every point of $X_{\mathrm{sing}}$ arises from an inherited mark $p_j$ or a sequence with $l_g(w_i, t_i)/h_i \to 0$. For $z \in X_{\mathrm{sing}}$ we have $\hat{l}(z_i, t_i)/h_i \to 0 = \lambda_X(z)$, and for $z \in X_{\mathrm{reg}}$ smooth convergence on a smaller regular ball implies $\liminf_{i \to \infty} \hat{l}(z_i, t_i)/h_i \ge \lambda_X(z)$.
+
+For the upper bound at $z \in X_{\mathrm{reg}}$, we follow \cite[p. 55]{Ope26a}. Given $r > \lambda_X(z)$, choose $r' \in (\lambda_X(z), r)$. If $B_X(z, r') \cap X_{\mathrm{sing}} \neq \emptyset$, then inherited marks $p_j$ or curvature violations lie in $B_{h_i^{-2} g(t_i)}(z_i, r)$ for large $i$. Otherwise $B_X(z, r') \subset X_{\mathrm{reg}}$ contains $w$ with $|\operatorname{Rm}_X|(w) > (r')^{-2} > r^{-2}$, so $|\operatorname{Rm}_{h_i^{-2} g(t_i)}| > r^{-2}$ on $B_{h_i^{-2} g(t_i)}(z_i, r)$ for large $i$. In either case, for large $i$ we have
+\[
+\frac{\hat{l}(z_i, t_i)}{h_i} < r \implies \lim_{i \to \infty} \frac{\hat{l}(z_i, t_i)}{h_i} = \lambda_X(z) \qquad (\forall\, z \in X).
+\]
+
+For (2), rescale any nonflat $(X, g_X) \in \mathcal{M}_{\mathrm{lim}}$ so that $\sup_X |\operatorname{Rm}_X| = 1$. By stationary Ricci-flat regularity under the noncollapsing, volume-ratio, and energy bounds of $\mathcal{M}_{\mathrm{lim}}$ (\cite[pp. 19--21]{Ope26a}), we have a radius $r_0' \in (0, 1)$ and a ball $B_X(w, r_0')$ with $|\operatorname{Rm}_X| \ge 1/2$. Set $\rho' := r_0' / (10 N_{\mathrm{sing}} + 10)$ and follow a minimizing geodesic ray of length $r_0'$ from $w$. Since $|X_{\mathrm{sing}}| \le N_{\mathrm{sing}}$, we have
+\[
+2 N_{\mathrm{sing}} \rho' = \frac{2 N_{\mathrm{sing}}}{10 N_{\mathrm{sing}} + 10}\, r_0' < \frac{r_0'}{2},
+\]
+so we find $z \in B_X(w, r_0') \cap X_{\mathrm{reg}}$ with $d_X(z, X_{\mathrm{sing}}) \ge \rho'$ and $|\operatorname{Rm}_X|(z) \ge 1/2$. From $|\operatorname{Rm}_X| \le 1$, we have
+\[
+\lambda_X(z) \ge \rho', \qquad \lambda_X(z)^2 |\operatorname{Rm}_X|(z) \ge \frac{1}{2}(\rho')^2 =: 2 c_* > 0,
+\]
+and we fix $\psi$ vanishing on $[0, c_*/2]$ with $\psi \ge 1/2$ on $[c_*, 1]$.
+
+To confine maximizers of (A.8) to $U_{q, 0}$, we follow \cite[p. 21]{Ope26a}. Every $y \in O^4 \setminus K_q$ satisfies $\hat{l}(y, T) \le d_T(y, K_q)$. Suppose along a sequence $y_m \in O^4 \setminus K_q$ approaching $K_q$ we had
+\[
+\hat{l}(y_m, T)^2 |\operatorname{Rm}(g_T)|(y_m) \ge \frac{c_*}{4}.
+\]
+From (A.5) and (A.3), each $y_m$ centers a regular ball $B_{g_T}(y_m, c \hat{l}(y_m, T)) \subset O^4 \setminus K_q$ of definite $L^2$-curvature energy. Passing to a subsequence with shrinking $d_T(y_m, K_q)$, we find infinitely many pairwise disjoint definite-energy balls in $O^4 \setminus K_q$, contradicting $\int_{O^4 \setminus K_q} |\operatorname{Rm}(g_T)|^2\,d\mu_{g_T} \le C < \infty$. Shrinking $U_{q, 0} \Subset U_{q, 1}$ around $K_q$, we have $\hat{l}^2 |\operatorname{Rm}| < c_*/4$ on $U_{q, 1} \setminus U_{q, 0}$ for all late $t$. Thus every maximizer $y_t$ lies in $U_{q, 0}$, and we have $\hat{a}(t) \to 0$ as $t \uparrow T$, since at any bounded-curvature tip $\hat{l}^2 |\operatorname{Rm}| \le C d(\cdot, p_j)^2 \to 0$.
+
+Next we check $\hat{a}(t) > 0$ on $[t_*, T)$. If $\hat{a}(t_i) = 0$ along $t_i \uparrow T$, then $\hat{l}^2 |\operatorname{Rm}| \le c_*$ on $U_{q, 1}$ at time $t_i$. If $\sup_{U_{q, 0}} |\operatorname{Rm}(g(t_i))| \to \infty$, rescaling yields a nonflat $X \in \mathcal{M}_{\mathrm{lim}}$ with $\sup_{X_{\mathrm{reg}}} \lambda_X^2 |\operatorname{Rm}_X| \le c_* < 2 c_*$ by part (1), a contradiction. If instead curvature is bounded on $U_{q, 0}$ along $t_i$, then by persistence (A.4) we have a curvature bound up to $T$, contradicting $q \in \mathcal{C}$. At any maximizer $y_t \in U_{q, 0}$, from $\psi(\hat{l}^2|\operatorname{Rm}|) > 0$ we have
+\[
+\hat{l}(y_t, t) \le l_g(y_t, t) \le |\operatorname{Rm}(y_t, t)|^{-1/2} \le (c_*/2)^{-1/2} \hat{l}(y_t, t).
+\]
+
+To prove $\hat{l}(y_t, t) \le C \hat{a}(t)$, set $r_i := \hat{l}(y_{t_i}, t_i)$ and assume $r_i / \hat{a}(t_i) \to \infty$. Rescaling $(O^4, g(t_i), y_{t_i})$ by $r_i^{-2}$, we have $r_i^2 |\operatorname{Rm}(y_{t_i})| \ge c_*/2$ and $\hat{l}(y_{t_i}, t_i)/r_i = 1$, so we extract a nonflat limit $X \in \mathcal{M}_{\mathrm{lim}}$ with the limit of $y_{t_i}$ in $X_{\mathrm{reg}}$. For its detecting point $z \in X_{\mathrm{reg}}$ (where $\lambda_X(z) > 0$ and $\psi(\lambda_X(z)^2 |\operatorname{Rm}_X|(z)) \ge 1/2$), by part (1) approximating points $z_i \to z$ satisfy
+\[
+\hat{l}(z_i, t_i)\,\psi\bigl(\hat{l}(z_i, t_i)^2 |\operatorname{Rm}(g(t_i))|(z_i)\bigr) \ge \frac{1}{4}\lambda_X(z)\, r_i \gg \hat{a}(t_i),
+\]
+a contradiction. We therefore have $\hat{l}(y_t, t) \asymp l_g(y_t, t) \asymp \hat{a}(t)$.
+
+Now suppose some $p_{j'} \in K_q \cap O^4_{\mathrm{sing}}$ satisfies $s_i := d_{g(t_i)}(y_{t_i}, p_{j'}) \gg \hat{a}(t_i)$ with $s_i \to 0$. Rescaling $(O^4, g(t_i), y_{t_i})$ by $s_i^{-2}$, we extract a limit $(Y, d_Y, \bar{y})$. If $Y$ were nonflat, its detecting point would imply $\hat{a}(t_i) \gtrsim s_i$, impossible. Thus $Y$ is flat on $Y_{\mathrm{reg}}$.
+
+On the other hand, $Y$ contains two distinct singular points at unit distance, $\bar{p}_{j'} \in Y_{\mathrm{sing}}$ (by part (1)) and the root $\bar{y}$, since the nonflat bubble of scale $\hat{a}(t_i) \ll s_i$ around $y_{t_i}$ carries energy $\ge \varepsilon_0$ and causes a definite volume-ratio drop inside $B_{g(t_i)}(y_{t_i}, o(s_i))$. Since a complete flat ALE four-orbifold with Euclidean quotient end has at most one singular point, this is impossible. We therefore have
+\[
+d_{g(t)}(y_t, p_{j'}) = O\bigl(\hat{a}(t)\bigr) \quad (\forall\, p_{j'} \in K_q \cap O^4_{\mathrm{sing}}), \qquad d_{g(t)}(y_t, p_{j''}) \ge 2\delta_1 \quad (\forall\, p_{j''} \in O^4_{\mathrm{sing}} \setminus K_q),
+\]
+and hence $\{N_{\mathrm{geom}} \hat{a}_i \le r \le \delta_1/4\} \subset O^4_{\mathrm{reg}}$.
+
+For (3), we extract a maximal finite list of inequivalent nonflat bubbles, including nonflat children below any inherited tip $p_j$. Since each carries energy $\ge \varepsilon_0$ on a disjoint regular patch, at most $E / \varepsilon_0$ bubbles occur. In vertex units $\tilde{g}_i := h_{v, i}^{-2} g(t_i)$ about an unjoined tip $p_j$, curvature cannot blow up on small fixed balls around $p_j$: if shrinking balls $B_{\tilde{g}_i}(p_j, \rho_i)$ satisfied $\sup |\widetilde{\operatorname{Rm}}|(\rho_i - d)^2 \to \infty$, then a maximizer $w_i$ of curvature $Q_i := |\widetilde{\operatorname{Rm}}(w_i)|$ would by (A.5) and (A.3) satisfy $|\widetilde{\operatorname{Rm}}| \ge \frac{1}{2} Q_i$ on $B_{\tilde{g}_i}(w_i, c Q_i^{-1/2})$ (even near a mark), and tiny balls around the at most $N_{\mathrm{sing}}$ exceptional points could not exhaust its volume, creating a new disjoint positive-energy patch and contradicting maximality. From (A.5), we have uniform bounds on $|\widetilde{\nabla}^m \widetilde{\operatorname{Rm}}|$ for every $m \ge 0$ on a fixed vertex-unit ball $B_{\tilde{g}_i}(p_j, \rho_v)$.
+
+Let $r_i \in (0, \rho_v/4]$ be the largest radius (capped at $\rho_v/4$) on which
+\[
+\exp_{p_j}^{\tilde{g}_i} / \Gamma_j : B_{\mathbb{R}^4}(0, r_i) / \Gamma_j \longrightarrow O^4
+\]
+is an embedded normal orbifold chart at $p_j$ (\cite[Definition 2.20]{KL14}). We claim $\inf_i r_i > 0$. If $r_i \to 0$ along a subsequence, we set $\check{g}_i := r_i^{-2} \tilde{g}_i$. On every fixed-radius ball about $p_j$ in $(O^4, \check{g}_i)$ (contained in $B_{\tilde{g}_i}(p_j, \rho_v)$), by (A.3) we have
+\[
+|\check{\nabla}^m \check{\operatorname{Rm}}| = O(r_i^{2+m}) \longrightarrow 0 \quad (\forall\, m \ge 0), \qquad \operatorname{Vol}_{\check{g}_i}\bigl(B_{\check{g}_i}(p_j, 1)\bigr) \ge c_{\mathrm{orb}} > 0.
+\]
+By Kleiner--Lott's complete orbifold compactness theorem \cite[Proposition 4.1, p. 29]{KL14}, passing to a subsequence we find a smooth complete flat four-orbifold $(W, \check{g}_\infty, w_\infty)$ with Euclidean volume growth and isolated singularities (any positive-dimensional singular stratum in a limit chart would pull back into $O^4$).
+
+By the distance margin in \cite[Proposition 4.1]{KL14}, the comparison diffeomorphisms cover a smaller ball around $w_\infty$. The preimages of $p_j$ are singular points converging to $w_\infty$, and by isolation (\cite[Remark 4.3]{KL14}) they eventually coincide with $w_\infty$. Thus $w_\infty$ has isotropy $\Gamma_j$, and from \cite[pp. 18--19]{Ope26a} we have $(W, \check{g}_\infty) \cong \mathbb{R}^4 / \Gamma_j$. On a ball of radius $> 3$, the comparison diffeomorphisms make the lifted exponential maps $C^1$-close to the identity on $B_{\mathbb{R}^4}(0, 3/2)$ after linear normalization. By $\Gamma_j$-equivariance, the quotient map is injective and defines an embedded normal orbifold chart at $p_j$ of $\check{g}_i$-radius $3/2 > 1$, contradicting the normalized maximal radius $1$.
+
+Thus we have $r_i \ge r_v > 0$ for all $i$. Restricting to $r_v$, we have embedded uniformizing charts $\widetilde{U}_j \to U_j = \widetilde{U}_j / \Gamma_j$ of fixed vertex-unit radius converging smoothly $\Gamma_j$-equivariantly to $g_{X_v}$. Interpolating the small transition difference on regular annuli overlapping $K_v \setminus \{\bar{p}_j\}$ as in \cite[pp. 14 and 20]{Ope26a}, we construct smooth rescaled orbifold embeddings
+\[
+\Phi_{v, i} : K_v \hookrightarrow O^4, \qquad \Phi_{v, i}^* \tilde{g}_i \longrightarrow g_{X_v} \quad \text{in } C^\infty,
+\]
+with fixed isotropy $\Gamma_j$.
+
+For (4), we verify \cite[Lemmas 3.5--3.7 and Corollary 3.9]{Ope26a} with $\hat{l}$ in place of $l$. First, by (A.7) we have $\operatorname{Vol}(\{\hat{l} < r\}) \le C_{\mathrm{bad}, O} r^4$. Second, in any limit $(X, g_X)$ of part (1) and any nontrivial finite $\Gamma \subset SO(4)$ acting freely on $S^3$, we have
+\[
+\operatorname{diam}(S^3 / \Gamma) < \pi
+\]
+(\cite[Lemma 3.5, p. 22]{Ope26a}, since the orbit of a point cannot consist only of the antipode of another). No minimizing geodesic in $X$ passes through an isolated nontrivial quotient point $\mathbb{R}^4 / \Gamma$. From separation-scale blowup and (A.7), we have \cite[Lemma 3.5]{Ope26a} for $\hat{l}$ and the distance variation \cite[(3.26)]{Ope26a}. Third, combining these bounds with (A.7), we have the logarithmic integral and stopping/discard step of \cite[Lemma 3.6]{Ope26a}. Every pre-existing tip $p_j \in O^4_{\mathrm{sing}}$ satisfies $\hat{l}(p_j, t) \equiv 0$ and enters the persistently bad class tracked to a fixed tip, while by part (1) we have $\hat{l} \ge c h_i$ on $X_{\mathrm{reg}}$ and $\hat{l}/h_i \to 0$ on $X_{\mathrm{sing}}$.
+
+Applying \cite[Lemma 3.7, Proposition 3.8, Corollary 3.9, and Proposition 3.10]{Ope26a}, we have smooth exterior neck charts \cite[(3.27)]{Ope26a} on shrinking outer radii $\epsilon_i R_i^{\mathrm{out}} \to 0$ and buffered intervals $I = [-\theta, 1 + \theta]$ where $\tilde{a}_i(t) := \hat{a}(t_i + \hat{a}_i^2 t)$ changes by a definite factor between $t = 0$ and $t = 1$.
+
+For the interior parabolic estimates \cite[Proposition 4.6]{Ope26a} (and \cite[Lemma 6.6]{Ope26a} once $K_i \to 0$), we apply the ordinary $l_g$ bounds on stopped-regular charts away from $O^4_{\mathrm{sing}}$. Near each unjoined $p_j \in K_v$, from part (3) we have embedded uniformizing charts $\widetilde{U}_j \to U_j = \widetilde{U}_j / \Gamma_j$ of fixed radius $r_v$ with $|\Gamma_j| \le N_{\mathrm{orb}}$ and temporal margins from (A.3)--(A.4), on which
+\[
+\|\cdot\|_{L^2(\widetilde{U}_j)} = |\Gamma_j|^{1/2} \|\cdot\|_{L^2(U_j)}, \qquad \|\cdot\|_{L^4(\widetilde{U}_j)} = |\Gamma_j|^{1/4} \|\cdot\|_{L^4(U_j)},
+\]
+with $|\Gamma_j|$ cancelling in normalized averages. Once we have $K_i \to 0$ from part (5), by \cite[Lemma 6.6]{Ope26a} we have the Ricci envelope, by \cite[Lemma 6.7]{Ope26a} and (A.7) we have good-label distance control off the measure-zero set $O^4_{\mathrm{sing}}$ (diagonalizing in radius and net mesh as on \cite[p. 54]{Ope26a}), and by \cite[Proposition 6.8]{Ope26a} we have a pointed quotient isometry matching $\hat{l}/\hat{a}_i \to \lambda_X$ at $t = 0$ and $t = 1$.
+
+For (5), fix a finite rooted tree with smooth cylindrical quotient ends and compact orbifold vertex cores $K_v$ carrying the embedded orbifold structure, end bounds of \cite[Section 2.1]{Ope26b}, and equivariant smooth convergence from part (3). We check that every step of \cite[Sections 2 and 4--7]{Ope26b} holds in the $\Gamma_j$-equivariant orbifold Sobolev spaces $H^k_{\mathrm{orb}}(K_v)$ of \cite[Section 5.1]{KL14}:
+\begin{itemize}
+\item \emph{First variation (\cite[Lemma 2.1]{Ope26b}):} Integrating by parts on each compact orbifold core, by the codimension-four excision identity (A.6) we have zero boundary term at each isolated point $p_j$.
+\item \emph{Fredholm augmented inverses (\cite[Lemmas 4.1--4.3]{Ope26b}):} We work in smooth $\Gamma_j$-invariant orbifold Sobolev spaces $X_\gamma^k, Y_\gamma^{k-2}$. By orbifold elliptic regularity \cite[Section 5.1]{KL14}, every element of the finite-dimensional cokernel is a smooth $\Gamma_j$-invariant tensor and cannot be supported at isolated points $p_j$. Thus smooth regular-locus sources separate the cokernel. Near $p_j$, replacing interior parametrices by $\Gamma_j$-equivariant parametrices on $\widetilde{U}_j$ (via orbifold Rellich compactness \cite[Section 5.1]{KL14}) and patching with the cylindrical-end inverses, we have the augmented isomorphism
+\[
+X_\gamma^k \oplus \mathbb{R}^a \longrightarrow Y_\gamma^{k-2} \oplus \mathbb{R}^b
+\]
+and uniform Neumann series for $b_H$.
+\item \emph{Equivariant gauge (\cite[Lemma 4.4]{Ope26b}):} We solve $\tau(f; g, b) = -m \cdot \psi(f)$ via $f = \exp_b(V)$ in the $\Gamma_j$-equivariant vector space, with smallness and properness from part (3). Since $\Gamma_j \subset SO(4)$ acts freely on $S^3$, it fixes no nonzero vector in $T_{\tilde{p}_j}\widetilde{U}_j = \mathbb{R}^4$, so we have $V(\tilde{p}_j) = 0$ at every pre-existing orbifold point. Thus $\exp_b(V)$ is $\Gamma_j$-equivariant, fixes every $\tilde{p}_j$, and descends to a smooth orbifold diffeomorphism preserving every $p_j$.
+\item \emph{Real-analytic branch, compact-core equations, tail expansions, and length variation (\cite[Lemmas 4.5--4.6 and Sections 5--7]{Ope26b}):} For $k > 2$, $H^k_{\mathrm{orb}}$ is a Banach algebra on which metric inversion and tensor contractions are real-analytic $\Gamma_j$-equivariant maps, so $P_b$ and the core functional integrals are real-analytic on the $\Gamma_j$-invariant spaces. By part (3), the compact-core equations, finite Taylor expansions, and augmented linear systems of \cite[Section 6, p. 35]{Ope26b} preserve $\Gamma_j$-invariance on every $K_v$. With the volume factors $|\Gamma_j|^{-1}$ and zero excision boundary terms (A.6), we have \cite[Theorem 2.2]{Ope26b} verbatim.\qedhere
+\end{itemize}
+\end{proof}
+
+
+\subsection{Concentration Loci in Single Charts and Across Multiple Charts}
+
+\begin{proposition}[Elimination of single-chart and multi-chart concentration loci]
+Under the setup of Section~3, let $q \in \mathcal{C}$ be an isolated concentration point with fiber $K_q := \pi_Z^{-1}(q)$ inside the nested $d_T$-neighborhoods $U_{q, 0} \Subset U_{q, 1} \Subset U_{q, 2} \Subset \Omega_{q, 0} \Subset U_q$. Then:
+\begin{enumerate}
+\item If $K_q \cap O^4_{\mathrm{sing}} = \emptyset$ or $K_q \subset B_j$ for a single uniformizing chart $B_j = \widetilde{B}_j / \Gamma_j$, then the lifted smooth four-manifold Ricci flow $(\widetilde{U}_q, \tilde{g}(t))_{t \in [t_0, T)}$ satisfies all hypotheses of \cite[Theorem~3.1]{Goe26}, ruling out concentration on $\widetilde{K}_q := \pi_q^{-1}(K_q)$.
+\item If $K_q$ intersects $O^4_{\mathrm{sing}}$ and is not contained in any single chart $B_j$, then by Lemma~A.2 we have $\hat{a}_i^{-1}|\tilde{a}_i(1) - \tilde{a}_i(0)| \to 0$ along buffered intervals on which $\tilde{a}_i(t) := \hat{a}(t_i + \hat{a}_i^2 t)$ changes by a definite factor, a contradiction.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Case 1: $K_q \cap O^4_{\mathrm{sing}} = \emptyset$, or $K_q \subset B_j$ for a single uniformizing chart $B_j = \widetilde{B}_j / \Gamma_j$.}
+Shrink $\delta_1$ if needed so that $\overline{U}_q \Subset O^4_{\mathrm{reg}}$ in the first subcase, or $\overline{U}_q \Subset B_j$ with positive buffer to $\partial B_j$ in the second. Define a smooth four-manifold Ricci flow $(\widetilde{U}_q, \tilde{g}(t))_{t \in [t_0, T)}$ by setting $(\widetilde{U}_q, \pi_q, \Gamma_q, \tilde{g}) := (U_q, \mathrm{Id}, \{1\}, g|_{U_q})$ in the first subcase and $(\pi_j^{-1}(U_q), \pi_j|_{\widetilde{U}_q}, \Gamma_j, \pi_q^* g)$ in the second, with lifted subcores $\widetilde{U}_{q, 0} \Subset \widetilde{U}_{q, 1} \Subset \widetilde{U}_{q, 2} \Subset \widetilde{\Omega}_{q, 0} \Subset \widetilde{U}_q$. Then $|R(\tilde{g}(t))| \le C_R$, and
+\[
+\sup_{t \in [t_0, T)} \int_{\widetilde{U}_q} |\widetilde{\operatorname{Rm}}|^2\,d\mu_{\tilde{g}(t)} \le |\Gamma_q| C < \infty,
+\qquad
+\int_{t_0}^T \int_{\widetilde{\Omega}_{q, 0}} |\widetilde{\operatorname{Ric}}|^4\,d\mu_{\tilde{g}(t)}\,dt \le |\Gamma_q| C < \infty.
+\]
+Shrink $l_0$ so that $4|\Gamma_q| C l_0$ lies below the downstairs buffer from $\Omega_{q, 0}$ to $\partial U_q$. Then every short geodesic of length below $4|\Gamma_q| C l_0$ starting in $\widetilde{\Omega}_{q, 0}$ stays in $\widetilde{U}_q$ and projects to a path of equal length downstairs, while short paths in $U_q$ lift to $\widetilde{U}_q$, including across $p_j$. Hence $\pi_q(B_{\tilde{g}(t)}(\tilde{x}, r)) = B_{g(t)}(\pi_q(\tilde{x}), r)$, and we have
+\[
+c_{\mathrm{orb}} r^4 \le \operatorname{Vol}_{\tilde{g}(t)}\bigl(B_{\tilde{g}(t)}(\tilde{x}, r)\bigr) \le |\Gamma_q| C_{\mathrm{orb}} r^4,
+\qquad
+l_{\tilde{g}}(\tilde{x}, t) \equiv l_g(\pi_q(\tilde{x}), t)
+\tag{A.9}
+\]
+for all $\tilde{x} \in \widetilde{\Omega}_{q, 0}$ and $t \in [t_0, T)$.
+
+For the lifted short-time ball inclusion ($|s_1 - s_2| \le c r^2$), take $\tilde{y} \in B_{\tilde{g}(s_1)}(\tilde{x}, c r)$ and project a minimizing $\tilde{g}(s_1)$-path $\tilde{\gamma}$ from $\tilde{x}$ to $\tilde{y}$ downstairs. By (A.3), $\pi_q(\tilde{\gamma})$ lies in $B_{g(s_2)}(\pi_q(\tilde{x}), C r)$ at time $s_2$, so its connected lift $\tilde{\gamma}$ sits in a connected chain of at most $|\Gamma_q|$ balls of radius $C r$ about the lifts of $\pi_q(\tilde{x})$. Hence
+\[
+d_{\tilde{g}(s_2)}(\tilde{x}, \tilde{y}) \le 2|\Gamma_q| C r.
+\]
+Together with persistence and derivative bounds for $l_{\tilde{g}}$, all analytic hypotheses of \cite[Theorem~3.1]{Goe26} hold.
+
+For lifted distance convergence, if $K_q \cap O^4_{\mathrm{sing}} = \emptyset$ then $\pi_q = \mathrm{Id}$ and we have uniform convergence directly from $d_{g(t)} \to d_T$ in Section~3. If $p_j \in K_q$, every point of $\overline{\widetilde{U}}_{q, 1}$ lies within $\tilde{g}(t)$-distance $\frac{1}{4}\delta_1 + o(1)$ of the unique lift $\tilde{p}_j$, so any pair in $\overline{\widetilde{U}}_{q, 1}$ has a path through $\tilde{p}_j$ of length $\le \frac{1}{2}\delta_1 + o(1)$, whereas exiting $\widetilde{U}_{q, 2}$ and returning costs at least $\frac{3}{2}\delta_1 - o(1)$. Hence every $\tilde{g}(t)$-minimizing segment between points of $\overline{\widetilde{U}}_{q, 1}$ lies in $\widetilde{U}_{q, 2} \Subset \widetilde{\Omega}_{q, 0}$. By bad-ball replacement on $\widetilde{U}_{q, 2}$, we have uniform convergence $d_{\tilde{g}(t)} \to \tilde{d}_T$ on $\overline{\widetilde{U}}_{q, 1}$, where $\widetilde{K}_q := \pi_q^{-1}(K_q) \Subset \widetilde{U}_{q, 0}$ collapses to the isolated singular point $\tilde{q} = [\tilde{p}_j]$. Applying \cite[Theorem~3.1]{Goe26}, we exclude curvature concentration on $\widetilde{K}_q$, a contradiction.
+
+\emph{Case 2: $K_q$ intersects $O^4_{\mathrm{sing}}$ and is not contained in any single chart $B_j$.}
+We run the localized bubble-tree argument on $U_{q, 0} \Subset U_{q, 1} \Subset U_{q, 2} \Subset \Omega_{q, 0} \Subset U_q$ with the stopped scale $\hat{a}(t)$ and Lemma A.2.
+
+First, from Lemma A.2(1)--(2) and (4), we have $d_{g(t)}(y_t, p_{j'}) = O(\hat{a}(t))$ for every $p_{j'} \in K_q \cap O^4_{\mathrm{sing}}$ and hence $\{N_{\mathrm{geom}} \hat{a}_i \le r \le \delta_1/4\} \subset O^4_{\mathrm{reg}}$. Applying \cite[Lemmas 3.5--3.7 and Corollary 3.9]{Ope26a} with $\hat{l}$ in place of $l$, we find buffered intervals $I = [-\theta, 1 + \theta]$ where $\tilde{a}_i(t) := \hat{a}(t_i + \hat{a}_i^2 t)$ changes by a definite factor between $t = 0$ and $t = 1$, together with smooth exterior neck charts \cite[(3.27)]{Ope26a} on shrinking outer radii $\epsilon_i R_i^{\mathrm{out}} \to 0$. From \cite[Section 4 and Theorem 5.1]{Ope26a} on these smooth exterior necks, we have the exterior Ricci bounds and intrinsic ALE extension $\hat{h}$ glued along the neck collar $C_1$ of \cite[Theorem~5.1]{Ope26a}.
+
+Second, from Lemma A.2(3)--(5), passing to an active subsequence we find a maximal finite rooted bubble tree with smooth cylindrical ends and fixed compact orbifold vertex cores $K_v$, converging smoothly and $\Gamma_j$-equivariantly via $\Phi_{v, i}$ with fixed isotropy $\Gamma_j$ at each unjoined tip $p_j$. From Lemma A.2(4) we have the interior parabolic bounds \cite[Proposition 4.6]{Ope26a} on every core, and applying \cite[Theorem 2.2]{Ope26b} to the glued orbifold tree we have $K_i \to 0$ as in \cite[Proposition~C.3]{Goe26}.
+
+Finally, combining Lemma A.2(1) and (4) with \cite[Lemmas 6.6--6.7 and Proposition 6.8]{Ope26a} (via (A.7) off the measure-zero set $O^4_{\mathrm{sing}}$), we have isometric pointed root limits $X_0 \cong X_1$ at $t = 0$ and $t = 1$. Since $\hat{l}(z_i, t)/\hat{a}_i \to \lambda_{X_t}(z)$ at both endpoints, we have
+\[
+\hat{a}_i^{-1}\bigl|\tilde{a}_i(1) - \tilde{a}_i(0)\bigr| \longrightarrow 0,
+\]
+which contradicts the definite factor change of $\tilde{a}_i(t)$.
+\end{proof}
+
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness. Additionally, the main results have been verified through multi-kernel machine-checked formalization (Lean 4, Comparator, and nanoda).
+
+\begingroup\raggedright\setlength{\parskip}{0pt}
+\begin{thebibliography}{Ope26c}
+\setlength{\itemsep}{-1pt plus 1pt}
+
+\bibitem[Bam18]{Bam18}
+R.~H.~Bamler,
+\emph{Convergence of Ricci flows with bounded scalar curvature},
+Ann. of Math. (2) \textbf{188} (2018), no.~3, 753--831,
+arXiv:1603.05235,
+\href{https://doi.org/10.4007/annals.2018.188.3.2}{doi:10.4007/annals.2018.188.3.2}
+
+\bibitem[BZ17]{BZ17}
+R.~H.~Bamler and Q.~S.~Zhang,
+\emph{Heat kernel and curvature bounds in Ricci flows with bounded scalar curvature},
+Adv. Math. \textbf{319} (2017), 396--450,
+arXiv:1501.01291v3,
+\href{https://doi.org/10.1016/j.aim.2017.08.025}{doi:10.1016/j.aim.2017.08.025}
+
+\bibitem[Che45]{Che45}
+S.-S.~Chern,
+\emph{On the curvatura integra in a Riemannian manifold},
+Ann. of Math. (2) \textbf{46} (1945), no.~4, 674--684,
+\href{https://doi.org/10.2307/1969203}{doi:10.2307/1969203}
+
+\bibitem[Goe26]{Goe26}
+D.~Goel,
+\emph{Local scalar-curvature bounds force smooth extension in four-dimensional Ricci flow},
+Zenodo preprint (2026),
+\href{https://doi.org/10.5281/zenodo.25245389}{doi:10.5281/zenodo.25245389}
+
+\bibitem[KL14]{KL14}
+B.~Kleiner and J.~Lott,
+\emph{Geometrization of three-dimensional orbifolds via Ricci flow},
+Ast\'erisque \textbf{365} (2014), 101--177,
+arXiv:1101.3733v3,
+\href{https://doi.org/10.24033/ast.936}{doi:10.24033/ast.936}
+
+\bibitem[Ope26a]{Ope26a}
+OpenAI,
+\emph{Bounded scalar curvature and smooth extension of four-dimensional Ricci flow},
+September 24, 2026,
+\url{https://github.com/openai/math/blob/0a7d702b/preprints/Bounded-scalar-curvature-and-smooth-extension-of-four-dimensional-Ricci-flow-September-24-2026/paper.pdf}
+
+\bibitem[Ope26b]{Ope26b}
+OpenAI,
+\emph{Path selection and an elliptic inequality on degenerating Ricci-flat trees},
+September 24, 2026,
+\url{https://github.com/openai/math/blob/0a7d702b/preprints/Path-selection-and-an-elliptic-inequality-on-degenerating-Ricci-flat-trees-September-24-2026/paper.pdf}
+
+\bibitem[Ope26c]{Ope26c}
+OpenAI,
+\emph{A closed Ricci flow with bounded scalar curvature and finite-time curvature blowup},
+September 24, 2026,
+\url{https://github.com/openai/math/blob/0a7d702b/preprints/A-closed-Ricci-flow-with-bounded-scalar-curvature-and-finite-time-curvature-blowup-September-24-2026/paper.pdf}
+
+\bibitem[Per02]{Per02}
+G.~Perelman,
+\emph{The entropy formula for the Ricci flow and its geometric applications},
+arXiv:math/0211159v1 (November 11, 2002).
+
+\bibitem[Sat57]{Sat57}
+I.~Satake,
+\emph{The Gauss--Bonnet theorem for $V$-manifolds},
+J. Math. Soc. Japan \textbf{9} (1957), no.~4, 464--492,
+\href{https://doi.org/10.2969/jmsj/00940464}{doi:10.2969/jmsj/00940464}
+
+\bibitem[Shi89]{Shi89}
+W.-X.~Shi,
+\emph{Deforming the metric on complete Riemannian manifolds},
+J. Differential Geom. \textbf{30} (1989), no.~1, 223--301,
+\href{https://doi.org/10.4310/jdg/1214443292}{doi:10.4310/jdg/1214443292}
+
+\bibitem[Sim15]{Sim15}
+M.~Simon,
+\emph{Some integral curvature estimates for the Ricci flow in four dimensions},
+Comm. Anal. Geom. \textbf{28} (2020), no.~3, 707--727,
+arXiv:1504.02623v1,
+\href{https://doi.org/10.4310/CAG.2020.v28.n3.a7}{doi:10.4310/CAG.2020.v28.n3.a7}
+
+\bibitem[Sim20]{Sim20}
+M.~Simon,
+\emph{Extending four dimensional Ricci flows with bounded scalar curvature},
+Comm. Anal. Geom. \textbf{28} (2020), no.~7, 1683--1754,
+arXiv:1504.02910v1,
+\href{https://doi.org/10.4310/CAG.2020.v28.n7.a6}{doi:10.4310/CAG.2020.v28.n7.a6}
+
+\end{thebibliography}
+\endgroup
+\end{document}
