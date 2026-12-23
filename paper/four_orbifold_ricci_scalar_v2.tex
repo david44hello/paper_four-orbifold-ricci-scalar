@@ -21,7 +21,7 @@
 \renewcommand{\floatpagefraction}{0.55}
 
 \makeatletter
-\g@addto@macro\@setauthors{\par\vspace{0.4\baselineskip}{\centering\normalfont\footnotesize First version: December 15, 2026. This version: December 15, 2026.\par}}
+\g@addto@macro\@setauthors{\par\vspace{0.4\baselineskip}{\centering\normalfont\small \href{https://doi.org/10.5281/zenodo.25250328}{December 15, 2026, 18:34 UTC}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/USYDE.NMZLM}{mathpreprints.org/USYDE.NMZLM}\par}}
 \makeatother
 
 \hypersetup{
@@ -52,16 +52,21 @@
 \begin{document}
 
 \begin{abstract}
-We prove that every smooth Ricci flow on a closed connected four-dimensional Riemannian orbifold with isolated quotient singularities and uniformly bounded scalar curvature obeys uniform full curvature bounds and extends smoothly on the same orbifold past any finite time $T$, settling a question of Simon. Geodesic $\varepsilon$-ball excision around the singular points and lifting the odd-degree boundary Gauss--Bonnet density to smooth uniformizing covers yield Satake's orbifold Gauss--Bonnet formula and uniform global $L^2$-curvature and $L^4$-Ricci bounds. To eliminate curvature concentration loci that meet pre-existing quotient singularities, we introduce an orbifold-stopped curvature radius that keeps exterior necks inside the smooth regular locus and prove an equivariant static bubble-tree inequality preserving all orbifold points. To the extent permitted by Lean~4 (with Mathlib), these results are verified in Lean.\footnotemark
+We prove that every smooth Ricci flow on a closed connected four-dimensional Riemannian orbifold with isolated quotient singularities and uniformly bounded scalar curvature obeys uniform full curvature bounds and extends smoothly on the same orbifold past any finite time $T$, settling a question of Simon. Geodesic $\varepsilon$-ball excision around the singular points and lifting the odd-degree boundary Gauss--Bonnet density to smooth uniformizing covers yield Satake's orbifold Gauss--Bonnet formula and uniform global $L^2$-curvature and $L^4$-Ricci bounds. To eliminate curvature concentration loci that meet pre-existing quotient singularities, we introduce an orbifold-stopped curvature radius that keeps exterior necks inside the smooth regular locus and prove an equivariant static bubble-tree inequality preserving all orbifold points.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\setcounter{footnote}{1}
-\footnotetext{\raggedright The shared Lean~4 formalization (covering this paper and its smooth-manifold companion: 8 unconditional core analytic, metric, and orthogonal-group engines, 2 structural consistency witnesses, and 8 conditional abstract deduction schemes, verified from standard axioms with \texttt{lake comparator} and \texttt{nanoda}~0.4.32; the Ricci-flow PDE and differential-geometry realizations remain in the paper) is available at \url{https://github.com/david44hello/paper_local-ricci-scalar-4d} (shared archive).}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_four-orbifold-ricci-scalar/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-15, 18:34 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25250328}{doi:10.5281/zenodo.25250328} (latest \href{https://doi.org/10.5281/zenodo.25250327}{25250327}) $\cdot$ \href{https://github.com/david44hello/paper_four-orbifold-ricci-scalar/tree/v1.06}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.02448}{Hexagon 2612.02448}
+\item \textbf{2026-12-23, 01:56 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25548862}{doi:10.5281/zenodo.25548862} $\cdot$ \href{https://github.com/david44hello/paper_four-orbifold-ricci-scalar/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_local-ricci-scalar-4d/tree/v2.00/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 5 of 18 checked statements are proved unconditionally (linear algebra of freely acting orthogonal groups for this paper, two groups of estimates about numbers, probability measures, and rotations for the companion paper~\cite{Goe26}, which shares this Lean code, and two consistency checks of the inputs on trivial data), and 13 (abstract versions of Theorems~1.1 and~2.1 and of six results of the companion paper, and five groups of proof steps, one of them for this paper) are proved from cited results and steps that the two papers prove by hand, which for~Theorem~2.1 already contain the main conclusions, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem~1.1 and Theorem~2.1 are not formalized as stated.}
+\setcounter{footnote}{2}
 
 \begin{figure}[t!]
 \centering
-\includegraphics[width=0.98\textwidth]{../figs/fig1_p2_4d_orbifold_landscape.pdf}
+\includegraphics[width=0.98\textwidth]{figs/fig1_p2_4d_orbifold_landscape.pdf}
 \caption{Overview of closed-space scalar-curvature extension results for Ricci flow across dimensions. (a) Previously known results: smooth extension under bounded scalar curvature holds on closed three-manifolds \cite{Per02}, closed three-orbifolds \cite{KL14}, and closed smooth four-manifolds \cite{Ope26a,Ope26b} (pale green; see \cite{Goe26} for local and complete noncompact smooth four-manifolds), while closed counterexamples exist in dimensions $n \ge 5$ \cite{Ope26c} (red); smooth extension on closed four-orbifolds with isolated quotient singularities \cite{Sim20} remained open (dashed gray). (b) Theorem~1.1 (dark green) resolves closed four-orbifolds under uniform scalar-curvature bounds.}
 \label{fig:orbifold_landscape}
 \end{figure}
@@ -211,7 +216,7 @@ on $[0, T)$. By Gronwall's inequality, we have $\sup_{t \in [0, T)} F_O(t) < \in
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.96\textwidth]{../figs/fig2_p2_orbifold_stopped_tree.pdf}
+\includegraphics[width=0.96\textwidth]{figs/fig2_p2_orbifold_stopped_tree.pdf}
 \caption{Geometric constructions for closed four-orbifolds in Sections~2--3. (a) Excising geodesic $\varepsilon$-balls around the isolated quotient singularities $p_j$ and lifting the odd-degree boundary density $\mathcal{B}$ to the $|\Gamma_j|$-sheeted smooth cover $\widetilde{B}_\varepsilon(\tilde{p}_j) \to B_\varepsilon(p_j)$ yields Satake's orbifold Gauss--Bonnet formula and the global $L^2$-curvature bound (Theorem~2.1). (b) The orbifold-stopped curvature radius $\hat{l} = \min\{l_g, d_{g(t)}(\cdot, O^4_{\mathrm{sing}})\}$ confines exterior necks to the smooth regular locus $O^4_{\mathrm{reg}}$, while compact orbifold charts $B_j \cong \widetilde{B}_j/\Gamma_j$ retain uniform quotient-normal radii and $V(\tilde{p}_j) = 0$ (Lemma~A.2); concentration loci are eliminated either by smooth uniformizing pullback to \cite[Theorem~3.1]{Goe26} (Case~1: $K_q \subset O^4_{\mathrm{reg}}$ or $K_q \subset B_j$) or by $\Gamma_j$-equivariant bubble-tree analysis (Case~2).}
 \label{fig:orbifold}
 \end{figure}
@@ -548,7 +553,7 @@ which contradicts the definite factor change of $\tilde{a}_i(t)$.
 
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness. Additionally, the main results have been verified through multi-kernel machine-checked formalization (Lean 4, Comparator, and nanoda).
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begingroup\raggedright\setlength{\parskip}{0pt}
 \begin{thebibliography}{Ope26c}

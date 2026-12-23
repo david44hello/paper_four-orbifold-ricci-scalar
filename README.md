@@ -1,7 +1,9 @@
 # Bounded Scalar Curvature Forces Smooth Extension on 4D Orbifolds
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v1.06` (First version: December 15, 2026)
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/USYDE.NMZLM  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25548862  
 
 ## Abstract
 
@@ -11,8 +13,8 @@ We prove that every smooth Ricci flow on a closed connected four-dimensional Rie
 
 ## Preprint (`paper/` & `figs/`)
 
-- [`paper/P_151A_P2_v1.06_f5a07541.pdf`](paper/P_151A_P2_v1.06_f5a07541.pdf) — Preprint PDF (`v1.06`, `16` pages, US Letter).
-- [`paper/P_151A_P2_v1.06.tex`](paper/P_151A_P2_v1.06.tex) — Clean standalone LaTeX source (compiles directly from `paper/` against `../figs/`).
+- [`paper/four_orbifold_ricci_scalar_v2.pdf`](paper/four_orbifold_ricci_scalar_v2.pdf) — Preprint PDF (`v2`, `16` pages, US Letter).
+- [`paper/four_orbifold_ricci_scalar_v2.tex`](paper/four_orbifold_ricci_scalar_v2.tex) — Clean standalone LaTeX source (with the figures in `figs/`).
 - [`figs/`](figs/) — Figures 1–2 (`fig1_p2_4d_orbifold_landscape.pdf`, `fig2_p2_orbifold_stopped_tree.pdf`).
 
 ---
@@ -23,7 +25,11 @@ This paper is the standalone 4-orbifold companion to:
 
 - **Smooth 4-manifold companion:** Dave Goel, *Local Scalar-Curvature Bounds Force Smooth Extension in Four-Dimensional Ricci Flow* (Zenodo Concept DOI: [10.5281/zenodo.25245389](https://doi.org/10.5281/zenodo.25245389), GitHub: [`david44hello/paper_local-ricci-scalar-4d`](https://github.com/david44hello/paper_local-ricci-scalar-4d)).
 
-The shared Lean 4 (`v4.35.0`, Mathlib `v4.35.0`, `module` mode) formalization covering both papers — including the orbifold-specific unconditional engines (`lem_5_1_o4_free_action_in_so4_and_equivariant_vanishing`, `thm_2_1_so4_orbifold_cone_injectivity_bound`, `lem_5_1_D2_satake_excision_limit_and_ray_avoidance`) and conditional deduction schemes (`lem_5_1`, `thm_1_3`), checked from standard axioms with `lake comparator` and `nanoda 0.4.32` — is archived under Apache License 2.0 in [`david44hello/paper_local-ricci-scalar-4d`](https://github.com/david44hello/paper_local-ricci-scalar-4d).
+## Lean 4 Verification
+
+Lean 4 source: https://github.com/david44hello/paper_local-ricci-scalar-4d/tree/v2.00/lean (checked with `lake comparator` using `nanoda` 0.4.32). 5 of 18 checked statements are proved unconditionally (linear algebra of freely acting orthogonal groups for this paper, two groups of estimates about numbers, probability measures, and rotations for the companion paper, which shares this Lean code, and two consistency checks of the inputs on trivial data), and 13 (abstract versions of Theorems 1.1 and 2.1 and of six results of the companion paper, and five groups of proof steps, one of them for this paper) are proved from cited results and steps that the two papers prove by hand, which for Theorem 2.1 already contain the main conclusions, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1.1 and Theorem 2.1 are not formalized as stated.
+
+The shared Lean 4 (`v4.35.0`, Mathlib `v4.35.0`, `module` mode) formalization covering both papers — including the orbifold-specific core statements (`lem_5_1_o4_free_action_in_so4_and_equivariant_vanishing`, `thm_2_1_so4_orbifold_cone_injectivity_bound`, `lem_5_1_D2_satake_excision_limit_and_ray_avoidance`) and conditional deduction schemes (`lem_5_1`, `thm_1_3`), checked from standard axioms with `lake comparator` and `nanoda 0.4.32` — is archived under Apache License 2.0 in [`david44hello/paper_local-ricci-scalar-4d`](https://github.com/david44hello/paper_local-ricci-scalar-4d).
 
 ---
 
@@ -31,10 +37,10 @@ The shared Lean 4 (`v4.35.0`, Mathlib `v4.35.0`, `module` mode) formalization co
 
 | Path | Role |
 |---|---|
-| `paper/` | Preprint PDF (`v1.06`, `16` pages) and standalone LaTeX source (`P_151A_P2_v1.06.tex`) |
+| `paper/` | Preprint PDF (`v2`, `16` pages) and standalone LaTeX source |
 | `figs/` | Figures 1–2 (`fig1_p2_4d_orbifold_landscape.pdf`, `fig2_p2_orbifold_stopped_tree.pdf`) |
 | `SHA256SUMS` | SHA-256 manifest for preprint, figures, and repository metadata |
-| `CITATION.cff` | Citation metadata (`v1.06`) |
+| `CITATION.cff` | Citation metadata |
 | `LICENSE` | Copyright and licensing terms (`All rights reserved`) |
 
 Verify file integrity from the repository root:
